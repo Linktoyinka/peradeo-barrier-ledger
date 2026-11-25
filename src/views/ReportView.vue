@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useLedger } from '../stores/ledger'
 import { CRITERIA } from '../data/wcag'
 import { CONFORMANCE_LABEL, acrPlainText, automatedSummaryLine, buildAcr, type Conformance } from '../lib/acr'
+import { CHECK_LABEL } from '../lib/steps'
 import { formatDate, formatDateLong } from '../lib/meta'
 import { usePageTitle } from '../lib/title'
 import Glyph from '../components/Glyph.vue'
@@ -13,8 +14,15 @@ usePageTitle(() => 'Conformance report')
 const ledger = useLedger()
 const engagement = computed(() => ledger.engagement)
 const automatedOnly = computed(() => engagement.value.automatedOnly === true)
+// For scans, the manual checks recorded when the audit was completed decide which criteria can be "Supports".
+const manual = computed(() => (engagement.value.source === 'scan' ? engagement.value.stepState?.manualChecks : undefined))
+const closedAt = computed(() => (ledger.isClosed ? ledger.steps.closedAt : undefined))
 const acr = computed(() =>
-  buildAcr(ledger.issues, CRITERIA, engagement.value.notApplicable, { automatedOnly: automatedOnly.value, coverage: engagement.value.coverage }),
+  buildAcr(ledger.issues, CRITERIA, engagement.value.notApplicable, {
+    automatedOnly: automatedOnly.value,
+    coverage: engagement.value.coverage,
+    manual: manual.value,
+  }),
 )
 const productName = computed(() => {
   const e = engagement.value
@@ -32,7 +40,7 @@ const scannedPages = computed(() => (engagement.value.pages ?? []).map((u) => {
 const onlyGaps = ref(false)
 
 const CONFORMANCES = computed<Conformance[]>(() =>
-  automatedOnly.value
+  automatedOnly.value || manual.value
     ? ['supports', 'partially-supports', 'does-not-support', 'not-applicable', 'not-evaluated']
     : ['supports', 'partially-supports', 'does-not-support', 'not-applicable'],
 )
@@ -57,7 +65,7 @@ const tables: { level: Level; title: string }[] = [
 
 async function copySummary() {
   const e = engagement.value
-  const text = acrPlainText(acr.value, { client: e.client, standard: e.standard, date: formatDate(e.reportDate) })
+  const text = acrPlainText(acr.value, { client: e.client, standard: e.standard, date: formatDate(closedAt.value ?? e.reportDate), final: !!closedAt.value })
   try {
     await navigator.clipboard.writeText(text)
     ledger.announce('Conformance summary copied to the clipboard.')
@@ -75,7 +83,7 @@ function print() {
   <div class="wrap pt-8 md:pt-10">
     <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
-        <p class="font-medium text-brand-700">Draft for review</p>
+        <p class="font-medium" :class="closedAt ? 'text-st-fixed' : 'text-brand-700'">{{ closedAt ? `Final, ${formatDateLong(closedAt)}` : 'Draft for review' }}</p>
         <h1 tabindex="-1" class="mt-1 text-3xl font-bold tracking-tight text-brand">Accessibility Conformance Report</h1>
         <p class="mt-1 text-body">WCAG 2.2 edition, in the style of a VPAT. Calculated live from the issue log.</p>
       </div>
@@ -100,7 +108,14 @@ function print() {
       </div>
       <div class="col-span-2 lg:col-span-3">
         <dt class="text-muted">Evaluation methods</dt>
-        <dd v-if="automatedOnly" class="text-ink">
+        <dd v-if="manual" class="text-ink">
+          Automated axe-core scan of {{ scannedPages.length === 1 ? '1 page' : `${scannedPages.length} pages` }} ({{ scannedPages.join(', ') }}), then manual checks on
+          {{ formatDateLong(manual.at) }}: {{ manual.checks.map((c) => CHECK_LABEL[c]).join(', ') }}.
+          <template v-if="manual.note"> {{ manual.note }}</template>
+          Only criteria a recorded check covers can be reported as Supports.
+          <template v-for="note in engagement.coverageNotes ?? []" :key="note"> {{ note }}</template>
+        </dd>
+        <dd v-else-if="automatedOnly" class="text-ink">
           Automated axe-core scan of {{ scannedPages.length === 1 ? '1 page' : `${scannedPages.length} pages` }} ({{ scannedPages.join(', ') }}). No manual testing yet, so
           criteria without findings are reported as Not evaluated rather than Supports.
           <template v-for="note in engagement.coverageNotes ?? []" :key="note"> {{ note }}</template>
@@ -148,7 +163,13 @@ function print() {
           <li><strong>Does not support:</strong> an unresolved blocker remains, or an unresolved serious barrier sits in a shared template and affects every page.</li>
           <li><strong>Partially supports:</strong> any other unresolved barrier, including ones marked won't fix.</li>
           <li><strong>Not applicable:</strong> the content type does not exist on the site (for example, no video) and nothing is mapped.</li>
-          <li v-if="automatedOnly"><strong>Not evaluated:</strong> automated testing found nothing, but only manual testing can show the criterion is met.</li>
+          <li v-if="automatedOnly || manual"><strong>Not evaluated:</strong> automated testing found nothing, but only manual testing can show the criterion is met.</li>
+          <li v-if="manual">
+            <strong>Supports, for a scanned site:</strong> only when a recorded manual check covers the criterion and nothing is open or waiting for
+            review. A keyboard pass covers 2.1.1, 2.1.2, 2.4.3 and 2.4.7. A screen reader pass (NVDA, VoiceOver, TalkBack or JAWS) covers 1.1.1,
+            1.3.1, 4.1.2 and 2.4.4. Zoom and contrast spot-checks are recorded but cover no criterion on their own. Every other criterion stays Not
+            evaluated.
+          </li>
           <li v-if="automatedOnly"><strong>Needs manual review:</strong> items axe could not decide on. They are listed but do not change the result.</li>
         </ul>
         <p class="mt-2 text-muted">Change a barrier's status on its page and this report updates.</p>

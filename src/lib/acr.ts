@@ -1,4 +1,5 @@
-import type { AutomatedCoverage, Criterion, Issue, Level } from '../types'
+import type { AutomatedCoverage, Criterion, Issue, Level, ManualCheck } from '../types'
+import { CHECK_LABEL, coveredCriteria } from './steps'
 import { isBarrier } from './meta'
 import { mapRuleToCriteria } from './scan/criteria'
 import { plural, verb } from './text'
@@ -53,6 +54,12 @@ export interface AcrOptions {
   automatedOnly?: boolean
   /** Rules axe ran and passed, from the scan. Without it the remarks use plain wording. */
   coverage?: AutomatedCoverage
+  /**
+   * Manual checks recorded when a scanned engagement's audit was completed. When set, a criterion can be
+   * "Supports" only if a recorded check covers it (see CHECK_COVERAGE in steps.ts) and nothing is open or
+   * waiting for review; every other criterion without findings stays "Not evaluated".
+   */
+  manual?: { checks: ManualCheck[]; at: string }
 }
 
 const RULES_NAMED = 4
@@ -101,23 +108,36 @@ function automatedRemark(result: AutomatedResult, rules: AutomatedCoverage['rule
  * - Any unresolved blocker, or an unresolved serious barrier in a shared template (site-wide): Does not support.
  * - Otherwise: Partially supports.
  */
-export function conformanceFor(issues: Issue[], notApplicable: boolean, options: AcrOptions = {}): Conformance {
+export function conformanceFor(issues: Issue[], notApplicable: boolean, options: AcrOptions = {}, manuallyCovered = false): Conformance {
   const confirmed = issues.filter(isBarrier)
   const unresolved = confirmed.filter((i) => !isResolved(i))
   if (unresolved.length === 0) {
     if (notApplicable && confirmed.length === 0) return 'not-applicable'
+    if (options.manual) {
+      const waiting = issues.some((i) => i.status === 'needs-review')
+      return manuallyCovered && !waiting ? 'supports' : 'not-evaluated'
+    }
     return options.automatedOnly ? 'not-evaluated' : 'supports'
   }
   const severe = unresolved.some((i) => i.severity === 'blocker' || (i.siteWide && i.severity === 'serious'))
   return severe ? 'does-not-support' : 'partially-supports'
 }
 
-function remarksFor(row: Omit<AcrRow, 'remarks'>, naReason: string | undefined, rules?: AutomatedCoverage['rules']): string {
+function remarksFor(
+  row: Omit<AcrRow, 'remarks'>,
+  naReason: string | undefined,
+  rules?: AutomatedCoverage['rules'],
+  manual?: { checks: ManualCheck[]; at: string; covering: ManualCheck[] },
+): string {
   if (row.conformance === 'not-applicable') return naReason ?? 'Not applicable to this site.'
   const parts: string[] = []
+  if (row.conformance === 'supports' && manual?.covering.length) {
+    parts.push(`Covered by the manual ${manual.covering.map((c) => CHECK_LABEL[c]).join(' and ')} check recorded on ${manual.at}, with no open barriers.`)
+  }
   if (row.conformance === 'not-evaluated') {
     if (row.automated && rules) parts.push(automatedRemark(row.automated, rules))
     else parts.push('No barrier found by automated testing. Manual testing is needed before this can be reported as supported.')
+    if (manual) parts.push(manual.covering.length ? 'Covered by a recorded manual check once the items in review are settled.' : 'The recorded manual checks do not cover this criterion.')
   }
   if (row.unresolved.length) {
     const list = row.unresolved.map((i) => `${i.title} (${i.id}${i.status === 'wont-fix' ? ", won't fix" : ''})`).join('; ')
@@ -150,7 +170,8 @@ export function buildAcr(
   })
   const counts = empty()
   const byLevel: Record<Level, Record<Conformance, number>> = { A: empty(), AA: empty() }
-  const useCoverage = options.automatedOnly && options.coverage
+  const useCoverage = (options.automatedOnly || options.manual) && options.coverage
+  const manualMap = options.manual ? coveredCriteria(options.manual.checks) : undefined
   const coverageMap = useCoverage ? rulesByCriterion(options.coverage!) : undefined
   const automated = { passed: 0, manualOnly: 0, withFindings: 0 }
 
@@ -160,7 +181,7 @@ export function buildAcr(
     const confirmed = mapped.filter(isBarrier)
     const base = {
       criterion,
-      conformance: conformanceFor(mapped, criterion.sc in notApplicable, options),
+      conformance: conformanceFor(mapped, criterion.sc in notApplicable, options, !!manualMap?.get(criterion.sc)?.length),
       unresolved: confirmed.filter((i) => !isResolved(i)),
       resolved: confirmed.filter(isResolved),
       needsReview: mapped.filter((i) => i.status === 'needs-review'),
@@ -171,7 +192,8 @@ export function buildAcr(
     else if (result === 'findings') automated.withFindings++
     else if (result) automated.manualOnly++
     const withResult = { ...base, ...(result ? { automated: result } : {}) }
-    const row: AcrRow = { ...withResult, remarks: remarksFor(withResult, notApplicable[criterion.sc], coverageMap ? rules : undefined) }
+    const manual = options.manual ? { ...options.manual, covering: manualMap?.get(criterion.sc) ?? [] } : undefined
+    const row: AcrRow = { ...withResult, remarks: remarksFor(withResult, notApplicable[criterion.sc], coverageMap ? rules : undefined, manual) }
     counts[row.conformance]++
     byLevel[criterion.level][row.conformance]++
     return row
@@ -186,9 +208,9 @@ export function automatedSummaryLine(a: NonNullable<AcrSummary['automated']>): s
 }
 
 /** Plain-text summary for pasting into an email or a procurement form. */
-export function acrPlainText(summary: AcrSummary, meta: { client: string; standard: string; date: string }): string {
+export function acrPlainText(summary: AcrSummary, meta: { client: string; standard: string; date: string; final?: boolean }): string {
   const lines = [
-    `Accessibility Conformance Report (draft): ${meta.client}`,
+    `Accessibility Conformance Report (${meta.final ? 'final' : 'draft'}): ${meta.client}`,
     `Standard: ${meta.standard}. Report date: ${meta.date}.`,
     '',
     `Supports: ${summary.counts.supports}`,

@@ -25,7 +25,7 @@ export type Method =
 export type AssistiveTech = 'nvda-firefox' | 'voiceover-safari' | 'keyboard'
 export type RetestResult = 'pass' | 'fail' | 'not-run' | 'na'
 export type CodeLang = 'html' | 'css' | 'php' | 'js'
-export type Actor = 'Audit lead' | 'Remediation developer' | 'Client store manager' | 'You' | 'Automated scan'
+export type Actor = 'Audit lead' | 'Remediation developer' | 'Client store manager' | 'You' | 'Automated scan' | 'Barrier Ledger'
 
 export interface Criterion {
   sc: string
@@ -116,6 +116,27 @@ export interface Step {
   end?: string
 }
 
+/** Manual checks a tester can record when completing the audit. */
+export type ManualCheck = 'keyboard' | 'nvda' | 'voiceover' | 'talkback' | 'jaws' | 'zoom' | 'contrast'
+
+export interface StepEvent {
+  /** The step the event happened on. */
+  step: number
+  at: string
+  by: Actor
+  kind: 'start' | 'complete' | 'skip' | 'auto-advance' | 'auto-revert' | 'close' | 'reopen'
+  note: string
+}
+
+/** Where an engagement is in Peradeo's four steps. current is 1 to 4, or 5 once closed. */
+export interface StepState {
+  current: number
+  timeline: StepEvent[]
+  manualChecks?: { checks: ManualCheck[]; at: string; note: string }
+  remediationTarget?: string
+  closedAt?: string
+}
+
 export interface Engagement {
   client: string
   clientSummary: string
@@ -140,4 +161,6 @@ export interface Engagement {
   coverage?: AutomatedCoverage
   /** What the scan could not reach, for example embedded frames. */
   coverageNotes?: string[]
+  /** Step progress and its timeline. Saved with the engagement; scans start on step 1. */
+  stepState?: StepState
 }

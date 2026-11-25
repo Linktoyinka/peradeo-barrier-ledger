@@ -15,6 +15,7 @@ import {
 } from '../lib/filters'
 import { JOURNEY_LABEL, METHODS, METHOD_LABEL, REVIEW_STATUSES, SAMPLE_METHODS, SEVERITIES, SEVERITY_LABEL, STATUSES, STATUS_LABEL, journeysIn } from '../lib/meta'
 import { countCaption } from '../lib/findings'
+import StepActions from '../components/StepActions.vue'
 import { usePageTitle } from '../lib/title'
 import Glyph from '../components/Glyph.vue'
 import StatusText from '../components/StatusText.vue'
@@ -165,6 +166,12 @@ function onSortSelect(value: string) {
         <a href="#/report" class="btn btn-secondary">View conformance report</a>
       </div>
     </div>
+
+    <section v-if="ledger.steps.current === 1" aria-labelledby="audit-step-heading" class="topline mt-6 p-4 md:p-5">
+      <h2 id="audit-step-heading" class="text-lg font-semibold">Step 1: accessibility assessment and audit</h2>
+      <p class="mt-1 text-[0.9375rem] text-body">When every item is reviewed and the manual checks are done, mark the audit complete to start planning.</p>
+      <StepActions id-prefix="issues-step" />
+    </section>
 
     <form class="mt-6 rounded-xl bg-surface p-4 md:p-5" aria-labelledby="filters-heading" @submit.prevent>
       <h2 id="filters-heading" class="sr-only">Filter issues</h2>

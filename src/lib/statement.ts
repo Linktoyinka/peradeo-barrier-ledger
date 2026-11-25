@@ -1,6 +1,7 @@
 import type { Engagement, Issue, Journey } from '../types'
 import { JOURNEY_LABEL, formatDateLong, isBarrier, isImprovement, journeysIn } from './meta'
-import { plural } from './text'
+import { listJoin, plural } from './text'
+import { CHECK_LABEL } from './steps'
 
 export type Jurisdiction = 'saskatchewan' | 'canada' | 'aoda'
 
@@ -65,8 +66,17 @@ export function generateStatement(input: StatementInput, issues: Issue[], engage
   const fixBy = engagement.remediationTarget
     ? ` We plan to fix ${hasWontFix ? 'them' : 'all of them'} by ${formatDateLong(engagement.remediationTarget)}${hasWontFix ? ', except for third-party components, which depend on their vendors' : ''}.`
     : ' We are planning the fixes now and will add a date to this statement.'
+  const isScan = engagement.source === 'scan'
+  const manual = engagement.stepState?.manualChecks
+  const manualList = manual ? listJoin(manual.checks.map((c) => CHECK_LABEL[c])) : ''
   let conformance: string
-  if (automatedOnly) {
+  if (isScan && !automatedOnly) {
+    // A scan plus spot checks never supports a full-conformance claim.
+    conformance =
+      unresolvedCount === 0
+        ? `We have not yet confirmed full conformance of our ${place} with WCAG 2.2 Level AA. The automated and manual checks we ran found no open barriers, but some criteria still need testing.`
+        : `Our ${place} partially conforms with WCAG 2.2 Level AA. Partially conforms means that some parts of the content do not yet fully meet the standard. The known gaps below come from automated and manual testing.`
+  } else if (automatedOnly) {
     conformance =
       unresolvedCount === 0
         ? `We have not yet confirmed whether our ${place} conforms with WCAG 2.2 Level AA. Automated testing found no barriers, but automated tools find only part of them, so manual testing comes next.`
@@ -82,7 +92,9 @@ export function generateStatement(input: StatementInput, issues: Issue[], engage
     ? `Automated testing also suggested ${plural(improvements, 'best-practice improvement')}. ${improvements === 1 ? 'It is' : 'They are'} not a failure of WCAG, so ${improvements === 1 ? 'it is' : 'they are'} not listed here.`
     : ''
   const pageCount = engagement.pages?.length ?? engagement.templatesTested
-  const assessed = automatedOnly
+  const assessed = isScan && manual
+    ? `On ${formatDateLong(audit.start)} we tested ${plural(pageCount, 'page')} of the ${place} with axe-core, an automated checker, and on ${formatDateLong(manual.at)} we checked by hand with: ${manualList}. Fixes are retested before we mark them complete.`
+    : automatedOnly
     ? `On ${formatDateLong(audit.start)} we tested ${pageCount} page${pageCount === 1 ? '' : 's'} of the ${place} with axe-core, an automated checker. Automated tools find only part of the barriers, so we will follow with manual testing using a keyboard and screen readers. Fixes are retested before we mark them complete.`
     : `The store was audited between ${formatDateLong(audit.start)} and ${formatDateLong(audit.end ?? audit.start)} with automated tools (axe, WAVE and Lighthouse) and manual testing with a keyboard, NVDA, VoiceOver and TalkBack. Fixes are retested with the same tools before we mark them complete.`
 

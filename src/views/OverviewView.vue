@@ -4,12 +4,14 @@ import { useLedger } from '../stores/ledger'
 import { CRITERIA_BY_SC } from '../data/wcag'
 import { remediationQueue, rollupByJourney, scannerSplit } from '../lib/progress'
 import { JOURNEY_LABEL, METHOD_LABEL, STATUSES, STATUS_LABEL, formatDate, isBarrier, isImprovement } from '../lib/meta'
-import { findingsSentence, plural, verb } from '../lib/text'
+import { findingsSentence, listJoin, plural, verb } from '../lib/text'
 import { findingSplit } from '../lib/findings'
 import { usePageTitle } from '../lib/title'
 import Glyph from '../components/Glyph.vue'
 import StatusText from '../components/StatusText.vue'
-import type { Status } from '../types'
+import type { Issue, Status } from '../types'
+import { CHECK_LABEL, completedOn, STEP_NAMES } from '../lib/steps'
+import StepActions from '../components/StepActions.vue'
 
 const ledger = useLedger()
 const engagement = computed(() => ledger.engagement)
@@ -41,12 +43,51 @@ const totals = computed(() => {
 const fixable = computed(() => totals.value.open + totals.value['in-remediation'] + totals.value['fixed-retested'])
 const maxMethod = computed(() => Math.max(...split.value.byMethod.map((m) => m.count)))
 
-const recent = computed(() =>
-  ledger.issues
-    .flatMap((issue) => issue.history.map((h, idx) => ({ issue, h, idx })))
-    .sort((a, b) => b.h.date.localeCompare(a.h.date) || b.idx - a.idx)
-    .slice(0, 6),
-)
+type Activity =
+  | { kind: 'issue'; key: string; date: string; actor: string; issue: Issue; h: Issue['history'][number]; order: number }
+  | { kind: 'step'; key: string; date: string; actor: string; text: string; order: number }
+
+// Issue history and step changes in one feed, newest first. Step changes sort before issue entries
+// on the same day, because they are usually the result of those changes.
+const recent = computed<Activity[]>(() => {
+  const issueItems: Activity[] = ledger.issues.flatMap((issue) =>
+    issue.history.map((h, idx) => ({ kind: 'issue' as const, key: `${issue.id}-${idx}`, date: h.date, actor: h.actor, issue, h, order: idx })),
+  )
+  const stepItems: Activity[] = ledger.steps.timeline.map((e, idx) => ({
+    kind: 'step' as const,
+    key: `step-${idx}`,
+    date: e.at,
+    actor: e.by,
+    text: `Step ${e.step}, ${STEP_NAMES[e.step - 1] ?? ''}: ${e.note}`,
+    order: 1000 + idx,
+  }))
+  return [...issueItems, ...stepItems].sort((a, b) => b.date.localeCompare(a.date) || b.order - a.order).slice(0, 6)
+})
+
+const closed = computed(() => ledger.isClosed)
+const manualChecks = computed(() => ledger.steps.manualChecks)
+const manualList = computed(() => (manualChecks.value ? listJoin(manualChecks.value.checks.map((c) => CHECK_LABEL[c])) : ''))
+
+/** For scans the card text follows the step state; the sample keeps its planned dates and wording. */
+function scanStepLine(n: number): string {
+  const state = stepState(n)
+  if (state === 'done') return ''
+  if (state === 'current') {
+    if (n === 3 && engagement.value.remediationTarget) return `In progress · target ${formatDate(engagement.value.remediationTarget)}`
+    return 'In progress'
+  }
+  return 'Not started'
+}
+function scanStepDetail(n: number, fallback: string): string {
+  if (n === 1 && manualChecks.value) return `Automated axe-core scan of ${plural(pageCount.value, 'page')}, then manual checks: ${manualList.value}.`
+  if (n === 2 && stepDate(2)) {
+    return engagement.value.remediationTarget
+      ? `Plan approved with a remediation target of ${formatDate(engagement.value.remediationTarget)}.`
+      : 'No open barriers, so remediation was skipped.'
+  }
+  return fallback
+}
+const stepDate = (n: number) => completedOn(ledger.steps, n)
 
 const BAR: Record<Status, string> = {
   'needs-review': 'bg-st-wont',
@@ -61,7 +102,8 @@ const BAR_ORDER = computed<Status[]>(() =>
 )
 
 function stepState(n: number): 'done' | 'current' | 'upcoming' {
-  return n < engagement.value.currentStep ? 'done' : n === engagement.value.currentStep ? 'current' : 'upcoming'
+  const current = ledger.steps.current
+  return n < current ? 'done' : n === current ? 'current' : 'upcoming'
 }
 
 function reset() {
@@ -93,8 +135,14 @@ function reset() {
 
     <div v-if="scanned" class="topline mt-6 p-4 md:p-5">
       <p class="max-w-4xl text-[1.0625rem] text-ink">
-        Automated scan of {{ plural(pageCount, 'page') }} with axe-core found {{ findings }}. Automated tools catch only part of the barriers;
-        manual keyboard and screen-reader testing comes next.
+        <template v-if="manualChecks">
+          Automated scan of {{ plural(pageCount, 'page') }} with axe-core, plus manual checks ({{ manualList }}) on {{ formatDate(manualChecks.at) }}:
+          {{ findingsSentence({ barriers: barrierCount, improvements: improvements.length, review: reviewCount }, 'short') }}.
+        </template>
+        <template v-else>
+          Automated scan of {{ plural(pageCount, 'page') }} with axe-core found {{ findings }}. Automated tools catch only part of the barriers;
+          manual keyboard and screen-reader testing comes next.
+        </template>
       </p>
       <p v-if="ledger.storageNotice" class="mt-2 text-sm text-sev-serious">{{ ledger.storageNotice }}</p>
     </div>
@@ -120,7 +168,9 @@ function reset() {
         <dt class="text-muted">Dates</dt>
         <template v-if="scanned">
           <dd class="font-semibold text-ink">Scanned {{ formatDate(engagement.steps[0].start) }}</dd>
-          <dd class="text-sm text-muted">Remediation not scheduled yet</dd>
+          <dd class="text-sm text-muted">
+            {{ engagement.remediationTarget ? `Remediation target ${formatDate(engagement.remediationTarget)}` : 'Remediation not scheduled yet' }}
+          </dd>
         </template>
         <template v-else>
           <dd class="font-semibold text-ink">{{ formatDate(engagement.steps[0].start) }} to {{ formatDate(engagement.remediationTarget) }}</dd>
@@ -135,7 +185,13 @@ function reset() {
 
     <!-- The four Peradeo steps -->
     <section aria-labelledby="steps-heading" class="mt-8">
-      <h2 id="steps-heading" class="sr-only">Engagement steps</h2>
+      <h2 id="steps-heading" tabindex="-1" class="sr-only">Engagement steps</h2>
+      <div v-if="ledger.stepNotice" class="topline mb-5 p-3 text-[0.9375rem] text-ink" role="note">{{ ledger.stepNotice }}</div>
+      <div v-if="closed" class="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-st-fixed bg-add-bg p-3 text-[0.9375rem] text-add-ink">
+        <p>
+          <strong>Engagement closed {{ formatDate(ledger.steps.closedAt ?? '') }}.</strong> The conformance report and statement are final.
+        </p>
+      </div>
       <ol class="grid gap-0 md:grid-cols-4">
         <li
           v-for="(step, i) in engagement.steps"
@@ -165,12 +221,13 @@ function reset() {
             <p class="text-sm text-muted">
               <!-- The middle dot is CSS generated content with empty alt text: seen, not read or copied. -->
               Step {{ i + 1 }}<span class="sr-only">, </span>
-              <span v-if="stepState(i + 1) === 'done'" class="dot-sep">Complete</span>
+              <span v-if="stepState(i + 1) === 'done'" class="dot-sep">Complete<template v-if="stepDate(i + 1)">, {{ formatDate(stepDate(i + 1)!, { year: false }) }}</template></span>
               <span v-else-if="stepState(i + 1) === 'current'" class="dot-sep font-semibold text-brand-700">Current step</span>
               <span v-else class="dot-sep">Upcoming</span>
             </p>
             <h3 class="mt-0.5 text-base font-semibold" :class="stepState(i + 1) === 'current' ? 'text-brand-800' : 'text-ink'">{{ step.name }}</h3>
-            <p class="mt-1 text-sm text-muted">
+            <p v-if="scanned && scanStepLine(i + 1)" class="mt-1 text-sm text-muted">{{ scanStepLine(i + 1) }}</p>
+            <p v-else-if="!scanned" class="mt-1 text-sm text-muted">
               <template v-if="step.start">
                 {{ formatDate(step.start, { year: false }) }}<template v-if="step.end"> to {{ formatDate(step.end, { year: false }) }}</template>
                 <template v-else> onward</template>
@@ -178,7 +235,8 @@ function reset() {
               </template>
               <template v-else>{{ step.duration }}</template>
             </p>
-            <p class="mt-1.5 text-sm text-body">{{ step.detail }}</p>
+            <p class="mt-1.5 text-sm text-body">{{ scanned ? scanStepDetail(i + 1, step.detail) : step.detail }}</p>
+            <StepActions v-if="stepState(i + 1) === 'current' || (closed && i === 3)" id-prefix="overview-step" />
           </div>
         </li>
       </ol>
@@ -233,7 +291,7 @@ function reset() {
 
       <!-- Scanned engagements: where manual testing starts -->
       <section v-if="scanned" aria-labelledby="manual-heading" class="topline p-5 md:p-6">
-        <h2 id="manual-heading" class="text-xl font-semibold">Manual testing comes next</h2>
+        <h2 id="manual-heading" class="text-xl font-semibold">{{ manualChecks ? 'Automated and manual finds' : 'Manual testing comes next' }}</h2>
         <dl class="mt-3 grid grid-cols-2 gap-3 border-b border-line pb-4">
           <div>
             <dt class="text-sm text-muted">Found by automated scan</dt>
@@ -294,7 +352,7 @@ function reset() {
         <p class="mt-1 text-[0.9375rem] text-muted">
           {{ scanned ? 'Suggested order from the scan: checkout and cart first where they exist, then by severity.' : 'As planned in step 2: checkout and login first, then by severity.' }}
         </p>
-        <ol class="mt-4 divide-y divide-line border-y border-line">
+        <ol v-if="queue.length" class="mt-4 divide-y divide-line border-y border-line">
           <li v-for="(issue, n) in queue" :key="issue.id" class="grid grid-cols-[1.75rem_1fr] gap-x-2 py-3">
             <span class="pt-0.5 text-sm font-semibold tabular-nums text-muted" aria-hidden="true">{{ n + 1 }}</span>
             <div>
@@ -309,7 +367,7 @@ function reset() {
             </div>
           </li>
         </ol>
-        <p v-if="!queue.length" class="py-3 text-body">No open barriers.</p>
+        <p v-if="!queue.length" class="mt-4 border-y border-line py-3 text-body">No open barriers.</p>
         <p class="mt-3"><a href="#/issues?status=open">All open barriers</a></p>
 
         <template v-if="improvements.length">
@@ -330,13 +388,14 @@ function reset() {
       <section aria-labelledby="activity-heading">
         <h2 id="activity-heading" class="text-xl font-semibold">Recent activity</h2>
         <ol class="mt-4 space-y-4">
-          <li v-for="item in recent" :key="`${item.issue.id}-${item.idx}`" class="text-sm">
-            <p class="text-muted">{{ formatDate(item.h.date) }} · {{ item.h.actor }}</p>
-            <p class="mt-0.5 text-body">
+          <li v-for="item in recent" :key="item.key" class="text-sm">
+            <p class="text-muted">{{ formatDate(item.date) }} · {{ item.actor }}</p>
+            <p v-if="item.kind === 'issue'" class="mt-0.5 text-body">
               <a :href="`#/issues/${item.issue.id}`" class="font-medium">{{ item.issue.id }}</a>
               <template v-if="item.h.status"> moved to {{ STATUS_LABEL[item.h.status].toLowerCase() }}.</template>
               {{ item.h.note }}
             </p>
+            <p v-else class="mt-0.5 text-body">{{ item.text }}</p>
           </li>
         </ol>
       </section>

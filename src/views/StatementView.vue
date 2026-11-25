@@ -3,6 +3,7 @@ import { computed, reactive } from 'vue'
 import { useLedger } from '../stores/ledger'
 import { JURISDICTION_LABEL, generateStatement, statementPlainText, type Jurisdiction, type StatementInput } from '../lib/statement'
 import { usePageTitle } from '../lib/title'
+import { formatDateLong } from '../lib/meta'
 import Glyph from '../components/Glyph.vue'
 
 usePageTitle(() => 'Accessibility statement')
@@ -44,9 +45,12 @@ async function copyStatement() {
 <template>
   <div class="wrap pt-8 md:pt-10">
     <div class="no-print max-w-3xl">
-      <h1 tabindex="-1" class="text-3xl font-bold tracking-tight text-brand">Accessibility statement</h1>
+      <p class="font-medium" :class="ledger.isClosed ? 'text-st-fixed' : 'text-brand-700'">
+        {{ ledger.isClosed ? `Final, ${formatDateLong(ledger.steps.closedAt ?? '')}` : 'Draft for review' }}
+      </p>
+      <h1 tabindex="-1" class="mt-1 text-3xl font-bold tracking-tight text-brand">Accessibility statement</h1>
       <p class="mt-1 text-body">
-        A draft public statement, built from the issue log. Known limitations come from every barrier that is not yet fixed and retested.
+        {{ ledger.isClosed ? 'The public statement for the closed engagement' : 'A draft public statement' }}, built from the issue log. Known limitations come from every barrier that is not yet fixed and retested.
       </p>
     </div>
 

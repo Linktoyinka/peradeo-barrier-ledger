@@ -1,10 +1,21 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
-import type { AssistiveTech, Engagement, Issue, Method, RetestResult, Status } from '../types'
+import type { AssistiveTech, Engagement, Issue, ManualCheck, Method, RetestResult, Status, StepState } from '../types'
 import { SEED_ISSUES } from '../data/issues'
 import { engagement as SAMPLE_ENGAGEMENT } from '../data/engagement'
 import { applyRetest, applyStatusChange } from '../lib/workflow'
 import { confirmReview, createFinding, dismissReview, updateFinding, type FindingInput } from '../lib/findings'
+import {
+  approvePlan as approvePlanStep,
+  autoSync,
+  closeEngagement as closeStep,
+  completeAudit as completeAuditStep,
+  DONE,
+  reopenEngagement as reopenStep,
+  skipToTesting as skipStep,
+  stateFor,
+  type Result,
+} from '../lib/steps'
 import { formatDate } from '../lib/meta'
 import {
   getStorage,
@@ -21,6 +32,18 @@ import {
 const STORAGE_KEY = 'barrier-ledger:halcyon:v1'
 /** Manual findings added to the sample engagement. Scans keep theirs inside the saved scan. */
 const SAMPLE_FINDINGS_KEY = 'barrier-ledger:halcyon:findings:v1'
+/** Step progress of the sample engagement, when it has moved from its seeded state. */
+const SAMPLE_STEPS_KEY = 'barrier-ledger:halcyon:steps:v1'
+
+function loadSampleSteps(storage: StorageLike | null): StepState {
+  try {
+    const raw = JSON.parse(storage?.getItem(SAMPLE_STEPS_KEY) ?? 'null') as StepState | null
+    if (raw && typeof raw.current === 'number' && Array.isArray(raw.timeline)) return raw
+  } catch {
+    // fall through to the seeded state
+  }
+  return stateFor(SAMPLE_ENGAGEMENT)
+}
 
 type Saved = Record<string, Pick<Issue, 'status' | 'retests' | 'history'>>
 const SEED_BY_ID = new Map(SEED_ISSUES.map((i) => [i.id, i]))
@@ -64,7 +87,24 @@ export const useLedger = defineStore('ledger', () => {
 
   const activeScan = computed(() => scans.value.find((s) => s.id === activeId.value))
   const isSample = computed(() => !activeScan.value)
-  const engagement = computed<Engagement>(() => activeScan.value?.engagement ?? SAMPLE_ENGAGEMENT)
+  const baseEngagement = computed<Engagement>(() => activeScan.value?.engagement ?? SAMPLE_ENGAGEMENT)
+  /** Step progress of the active engagement; the single source of truth for currentStep. */
+  const steps = ref<StepState>(activeScan.value ? stateFor(activeScan.value.engagement) : loadSampleSteps(storage))
+  /** Set when the step moved by itself (all barriers closed, or one reopened); shown on the Overview. */
+  const stepNotice = ref('')
+  const engagement = computed<Engagement>(() => {
+    const base = baseEngagement.value
+    const s = steps.value
+    return {
+      ...base,
+      currentStep: Math.min(s.current, 4),
+      stepState: s,
+      remediationTarget: s.remediationTarget ?? base.remediationTarget,
+      // A scan stops being automated-only once the audit is completed with manual checks.
+      automatedOnly: base.automatedOnly === true && !s.manualChecks,
+    }
+  })
+  const isClosed = computed(() => steps.value.current === DONE)
 
   const issues = shallowRef<Issue[]>(activeScan.value ? activeScan.value.issues : loadSampleIssues(storage))
   const announcement = ref('')
@@ -101,7 +141,7 @@ export const useLedger = defineStore('ledger', () => {
   function persist() {
     if (!isSample.value) {
       const id = activeId.value
-      writeScans(scans.value.map((s) => (s.id === id ? { ...s, issues: issues.value } : s)))
+      writeScans(scans.value.map((s) => (s.id === id ? { ...s, issues: issues.value, engagement: { ...s.engagement, stepState: steps.value } } : s)))
       return
     }
     const saved: Saved = {}
@@ -115,6 +155,7 @@ export const useLedger = defineStore('ledger', () => {
       storage?.setItem(STORAGE_KEY, JSON.stringify(saved))
       if (findings.length) storage?.setItem(SAMPLE_FINDINGS_KEY, JSON.stringify(findings))
       else storage?.removeItem(SAMPLE_FINDINGS_KEY)
+      if (steps.value !== SAMPLE_ENGAGEMENT.stepState) storage?.setItem(SAMPLE_STEPS_KEY, JSON.stringify(steps.value))
     } catch {
       // Storage can be unavailable (private mode); the session still works in memory.
     }
@@ -125,6 +166,8 @@ export const useLedger = defineStore('ledger', () => {
     if (id !== SAMPLE_ID && !scan) return false
     activeId.value = scan ? id : SAMPLE_ID
     issues.value = scan ? scan.issues : loadSampleIssues(storage)
+    steps.value = scan ? stateFor(scan.engagement) : loadSampleSteps(storage)
+    stepNotice.value = ''
     lastIssuesQuery.value = {}
     lastIssuesOrder.value = []
     saveActiveId(storage, activeId.value)
@@ -159,10 +202,38 @@ export const useLedger = defineStore('ledger', () => {
     }, 120)
   }
 
-  function replace(next: Issue) {
-    issues.value = issues.value.map((i) => (i.id === next.id ? next : i))
+  /** After any issue change: move the step on or back if the barriers say so, then save. */
+  function afterIssuesChange() {
+    const moved = autoSync(steps.value, issues.value, today())
+    if (moved) {
+      steps.value = moved.state
+      stepNotice.value = moved.notice
+      announce(moved.notice)
+    }
     persist()
   }
+
+  function replace(next: Issue) {
+    issues.value = issues.value.map((i) => (i.id === next.id ? next : i))
+    afterIssuesChange()
+  }
+
+  // ── Step progression ──
+
+  function applyStep(result: Result): Result {
+    if (result.ok) {
+      steps.value = result.state
+      stepNotice.value = ''
+      persist()
+    }
+    return result
+  }
+
+  const completeAudit = (checks: ManualCheck[], note: string) => applyStep(completeAuditStep(steps.value, issues.value, { checks, note, at: today() }))
+  const approvePlan = (target: string, note: string) => applyStep(approvePlanStep(steps.value, issues.value, { target, note, at: today() }))
+  const skipToTesting = () => applyStep(skipStep(steps.value, issues.value, today()))
+  const closeEngagement = () => applyStep(closeStep(steps.value, issues.value, today()))
+  const reopenEngagement = (note = '') => applyStep(reopenStep(steps.value, today(), note))
 
   function setStatus(id: string, status: Status, note: string): Issue | undefined {
     const issue = byId.value.get(id)
@@ -186,7 +257,7 @@ export const useLedger = defineStore('ledger', () => {
   function addFinding(input: FindingInput): Issue {
     const issue = createFinding(input, issues.value, today())
     issues.value = [...issues.value, issue]
-    persist()
+    afterIssuesChange()
     return issue
   }
 
@@ -203,7 +274,7 @@ export const useLedger = defineStore('ledger', () => {
     const issue = byId.value.get(id)
     if (!issue?.manual) return false
     issues.value = issues.value.filter((i) => i.id !== id)
-    persist()
+    afterIssuesChange()
     return true
   }
 
@@ -227,9 +298,12 @@ export const useLedger = defineStore('ledger', () => {
   function reset() {
     if (!isSample.value) return
     issues.value = [...SEED_ISSUES]
+    steps.value = stateFor(SAMPLE_ENGAGEMENT)
+    stepNotice.value = ''
     try {
       storage?.removeItem(STORAGE_KEY)
       storage?.removeItem(SAMPLE_FINDINGS_KEY)
+      storage?.removeItem(SAMPLE_STEPS_KEY)
     } catch {
       // ignore
     }
@@ -248,6 +322,14 @@ export const useLedger = defineStore('ledger', () => {
     isSample,
     engagement,
     engagementOptions,
+    steps,
+    stepNotice,
+    isClosed,
+    completeAudit,
+    approvePlan,
+    skipToTesting,
+    closeEngagement,
+    reopenEngagement,
     announce,
     setStatus,
     recordRetest,
