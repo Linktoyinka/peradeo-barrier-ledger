@@ -177,6 +177,12 @@
     background: var(--color-white);
     color: var(--color-ink);
   }
+  /* A visual separator that screen readers skip and copy and paste leaves out. */
+  .dot-sep::before {
+    content: ' · ';
+    content: ' · ' / '';
+  }
+
   /* Overall scan progress: a native <progress> styled in brand blue. */
   .scan-progress {
     appearance: none;

@@ -22,9 +22,21 @@ export const STATUS_RANK: Record<Status, number> = { 'needs-review': 0, open: 1,
 /** Statuses that exist only for automated results; hand-logged issues never use them. */
 export const REVIEW_STATUSES: ReadonlySet<Status> = new Set<Status>(['needs-review', 'not-a-barrier'])
 
-/** A confirmed barrier: not waiting for review and not dismissed. */
-export function isBarrier(issue: { status: Status }): boolean {
-  return !REVIEW_STATUSES.has(issue.status)
+/** A best-practice finding from a scan: useful, but not a WCAG failure and not a barrier. */
+export function isBestPractice(issue: { sc: string[]; scan?: { bestPractice: boolean } }): boolean {
+  return issue.sc.length === 0 && issue.scan?.bestPractice === true
+}
+
+type Countable = { status: Status; sc: string[]; scan?: { bestPractice: boolean } }
+
+/** A confirmed barrier: not waiting for review, not dismissed and not a best-practice improvement. */
+export function isBarrier(issue: Countable): boolean {
+  return !REVIEW_STATUSES.has(issue.status) && !isBestPractice(issue)
+}
+
+/** A best-practice improvement that is still on the list (not dismissed). */
+export function isImprovement(issue: Countable): boolean {
+  return !REVIEW_STATUSES.has(issue.status) && isBestPractice(issue)
 }
 
 /** The shopping funnel. Always shown, even when a journey has no issues. */

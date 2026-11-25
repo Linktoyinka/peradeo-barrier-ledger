@@ -1,5 +1,6 @@
 import type { Engagement, Issue, Journey } from '../types'
-import { JOURNEY_LABEL, formatDateLong, isBarrier, journeysIn } from './meta'
+import { JOURNEY_LABEL, formatDateLong, isBarrier, isImprovement, journeysIn } from './meta'
+import { plural } from './text'
 
 export type Jurisdiction = 'saskatchewan' | 'canada' | 'aoda'
 
@@ -76,6 +77,10 @@ export function generateStatement(input: StatementInput, issues: Issue[], engage
         ? `Our online store fully conforms with WCAG 2.2 Level AA in the journeys we tested: browsing, product pages, cart and checkout.`
         : `Our online store partially conforms with WCAG 2.2 Level AA. Partially conforms means that some parts of the content do not yet fully meet the standard. The known gaps are listed below.`
   }
+  const improvements = issues.filter(isImprovement).length
+  const improvementNote = improvements
+    ? `Automated testing also suggested ${plural(improvements, 'best-practice improvement')}. ${improvements === 1 ? 'It is' : 'They are'} not a failure of WCAG, so ${improvements === 1 ? 'it is' : 'they are'} not listed here.`
+    : ''
   const pageCount = engagement.pages?.length ?? engagement.templatesTested
   const assessed = automatedOnly
     ? `On ${formatDateLong(audit.start)} we tested ${pageCount} page${pageCount === 1 ? '' : 's'} of the ${place} with axe-core, an automated checker. Automated tools find only part of the barriers, so we will follow with manual testing using a keyboard and screen readers. Fixes are retested before we mark them complete.`
@@ -105,11 +110,14 @@ export function generateStatement(input: StatementInput, issues: Issue[], engage
       },
       {
         heading: 'Known limitations',
-        paragraphs: unresolvedCount
-          ? [
-              `We know about ${unresolvedCount} barrier${unresolvedCount === 1 ? '' : 's'} that we have not fixed yet.${fixBy}`,
-            ]
-          : [automatedOnly ? 'Automated testing found no barriers. Manual testing has not been done yet.' : 'We are not aware of any barriers in the tested journeys.'],
+        paragraphs: [
+          unresolvedCount
+            ? `We know about ${plural(unresolvedCount, 'barrier')} that we have not fixed yet.${fixBy}`
+            : automatedOnly
+              ? 'Automated testing found no barriers. Manual testing has not been done yet.'
+              : 'We are not aware of any barriers in the tested journeys.',
+          ...(improvementNote ? [improvementNote] : []),
+        ],
         list: limitations,
       },
       {

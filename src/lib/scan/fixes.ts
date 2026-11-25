@@ -41,7 +41,7 @@ export interface FixTemplate {
 
 export const SUGGESTED_FIX_MARKER = '<!-- Suggested fix: review before shipping -->'
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+import { plural } from '../text'
 
 /** Attribute named in axe summaries such as 'ARIA attribute is not allowed: aria-checked="true"'. */
 function attrFromSummary(summary: string): string | null {

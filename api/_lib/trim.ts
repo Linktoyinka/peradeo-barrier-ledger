@@ -3,12 +3,17 @@
 export const MAX_NODES_PER_RULE = 25
 export const MAX_HTML_CHARS = 1500
 export const MAX_LINKS = 50
+/** Undecided-check messages kept per node, and their length. */
+export const MAX_REASONS = 3
+export const MAX_REASON_CHARS = 200
 
 /** The parts of an axe node result the scanner reads. Kept loose so it accepts axe's own types. */
 export interface RawAxeNode {
   target: unknown
   html: string
   failureSummary?: string
+  /** Messages of the checks axe could not decide (incomplete results only). */
+  reasons?: string[]
 }
 
 export interface RawAxeRule {
@@ -28,6 +33,15 @@ export interface ScanNode {
   target: string
   html: string
   failureSummary: string
+  /** Why axe could not decide, for needs-review results. */
+  reasons?: string[]
+}
+
+/** A rule that passed or did not apply: id, tags and how many elements it checked. No HTML. */
+export interface RuleSummary {
+  id: string
+  tags: string[]
+  nodeCount: number
 }
 
 export interface ScanRule {
@@ -69,12 +83,20 @@ export function trimRule(rule: RawAxeRule): ScanRule {
       target: targetToSelector(n.target),
       html: truncate(n.html ?? '', MAX_HTML_CHARS),
       failureSummary: n.failureSummary ?? '',
+      ...(n.reasons?.length
+        ? { reasons: [...new Set(n.reasons.map((r) => truncate(r.trim(), MAX_REASON_CHARS)).filter(Boolean))].slice(0, MAX_REASONS) }
+        : {}),
     })),
   }
 }
 
 export function trimRules(rules: RawAxeRule[]): ScanRule[] {
   return rules.map(trimRule)
+}
+
+/** Passed or inapplicable rules reduced to id, tags and node count. */
+export function trimRuleSummaries(rules: { id: string; tags: string[]; nodeCount?: number }[]): RuleSummary[] {
+  return rules.map((r) => ({ id: r.id, tags: [...r.tags], nodeCount: r.nodeCount ?? 0 }))
 }
 
 const SKIP_EXTENSIONS =

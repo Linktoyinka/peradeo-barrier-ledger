@@ -1,5 +1,5 @@
 import type { Issue, Journey, Method, Status } from '../types'
-import { AUTOMATED, JOURNEY_PRIORITY, METHODS, SEVERITY_RANK, isBarrier, journeysIn } from './meta'
+import { AUTOMATED, JOURNEY_PRIORITY, METHODS, SEVERITY_RANK, isBarrier, isBestPractice, journeysIn } from './meta'
 
 export type StatusCounts = Record<Status, number>
 
@@ -27,8 +27,10 @@ export function percentDone(counts: StatusCounts): number {
   return fixable === 0 ? 100 : Math.round((counts['fixed-retested'] / fixable) * 100)
 }
 
-export function rollupByJourney(issues: Issue[]): JourneyProgress[] {
-  return journeysIn(issues).map((journey) => {
+/** Progress per journey. Best-practice improvements are left out: they are not barriers. */
+export function rollupByJourney(all: Issue[]): JourneyProgress[] {
+  const issues = all.filter((i) => !isBestPractice(i))
+  return journeysIn(all).map((journey) => {
     const inJourney = issues.filter((i) => i.journey === journey)
     const counts = countByStatus(inJourney)
     return {
@@ -68,10 +70,10 @@ export function scannerSplit(all: Issue[]): ScannerSplit {
   }
 }
 
-/** Unresolved, fixable barriers in the step 2 order: checkout first, then by severity. */
+/** Unresolved, fixable barriers in the step 2 order: checkout first, then by severity. Best-practice improvements are listed separately. */
 export function remediationQueue(issues: Issue[]): Issue[] {
   return issues
-    .filter((i) => i.status === 'open' || i.status === 'in-remediation')
+    .filter((i) => (i.status === 'open' || i.status === 'in-remediation') && !isBestPractice(i))
     .sort(
       (a, b) =>
         JOURNEY_PRIORITY[a.journey] - JOURNEY_PRIORITY[b.journey] ||

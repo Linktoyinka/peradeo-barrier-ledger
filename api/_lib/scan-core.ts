@@ -21,7 +21,9 @@ import {
   parseSitemap,
   sameOriginPageLinks,
   trimRules,
+  trimRuleSummaries,
   type RawAxeRule,
+  type RuleSummary,
   type ScanRule,
 } from './trim.js'
 
@@ -45,6 +47,10 @@ export interface ScanResult {
   violations: ScanRule[]
   incomplete: ScanRule[]
   passesCount: number
+  /** Rules that passed, without node HTML: enough to say which checks ran clean. */
+  passes: RuleSummary[]
+  /** Rules that found nothing to test on the page (for example no video). */
+  inapplicable: Omit<RuleSummary, 'nodeCount'>[]
   links: string[]
   /** In-page requests refused because they pointed at private addresses or non-web schemes. */
   blockedRequests: number
@@ -104,9 +110,9 @@ async function withBudget<T>(ms: number, work: () => Promise<T>): Promise<T> {
 const AXE_RUN_IN_PAGE = `async function (tags, maxNodes) {
   var r = await window.axe.run(document, {
     runOnly: { type: 'tag', values: tags },
-    resultTypes: ['violations', 'incomplete']
+    resultTypes: ['violations', 'incomplete', 'passes']
   });
-  function slim(rules) {
+  function slim(rules, withReasons) {
     return rules.map(function (rule) {
       return {
         id: rule.id,
@@ -117,15 +123,30 @@ const AXE_RUN_IN_PAGE = `async function (tags, maxNodes) {
         description: rule.description,
         nodeCount: rule.nodes.length,
         nodes: rule.nodes.slice(0, maxNodes).map(function (n) {
-          return { target: n.target, html: n.html, failureSummary: n.failureSummary || '' };
+          var node = { target: n.target, html: n.html, failureSummary: n.failureSummary || '' };
+          if (withReasons) {
+            // Why axe could not decide: the messages of the checks that came back undecided.
+            var seen = [];
+            [].concat(n.any || [], n.all || [], n.none || []).forEach(function (c) {
+              if (c && c.message && seen.indexOf(c.message) === -1) seen.push(c.message);
+            });
+            node.reasons = seen;
+          }
+          return node;
         })
       };
     });
   }
   return {
-    violations: slim(r.violations),
-    incomplete: slim(r.incomplete),
+    violations: slim(r.violations, false),
+    incomplete: slim(r.incomplete, true),
     passesCount: r.passes.length,
+    passes: r.passes.map(function (rule) {
+      return { id: rule.id, tags: rule.tags, nodeCount: rule.nodes.length };
+    }),
+    inapplicable: r.inapplicable.map(function (rule) {
+      return { id: rule.id, tags: rule.tags };
+    }),
     version: (r.testEngine && r.testEngine.version) || ''
   };
 }`
@@ -134,6 +155,8 @@ interface InPageAxe {
   violations: RawAxeRule[]
   incomplete: RawAxeRule[]
   passesCount: number
+  passes: RuleSummary[]
+  inapplicable: Omit<RuleSummary, 'nodeCount'>[]
   version: string
 }
 
@@ -222,6 +245,8 @@ export async function scanPage(input: string, options: ScanOptions = {}): Promis
         violations: trimRules(axe.violations),
         incomplete: trimRules(axe.incomplete),
         passesCount: axe.passesCount,
+        passes: trimRuleSummaries(axe.passes),
+        inapplicable: trimRuleSummaries(axe.inapplicable).map(({ id, tags }) => ({ id, tags })),
         links: sameOriginPageLinks(hrefs, finalUrl),
         blockedRequests,
       }

@@ -14,7 +14,7 @@ import { acrPlainText, buildAcr } from '../acr'
 import { countByStatus, percentDone, remediationQueue, rollupByJourney, scannerSplit } from '../progress'
 import { generateStatement, knownLimitations, statementPlainText } from '../statement'
 import { filterIssues, DEFAULT_FILTERS, sortIssues } from '../filters'
-import { formatDate, journeysIn } from '../meta'
+import { formatDate, isBarrier, isBestPractice, journeysIn } from '../meta'
 
 // Real axe-core 4.14.1 output for the W3C "inaccessible" demo pages, saved with scripts/scan-local.ts.
 const home = homeJson as ScanPageResult
@@ -204,8 +204,9 @@ describe('needs-review (incomplete) results', () => {
     const counts = countByStatus(issues)
     expect(counts['needs-review']).toBe(review.length)
     expect(percentDone(counts)).toBe(0)
+    // Only confirmed barriers are published; review items and best-practice improvements are not.
     const limitations = knownLimitations(issues).flatMap((g) => g.items)
-    expect(limitations).toHaveLength(issues.length - review.length)
+    expect(limitations).toHaveLength(issues.filter(isBarrier).length)
   })
 })
 
@@ -339,10 +340,10 @@ describe('scanned engagement, ACR, statement and progress', () => {
   it('progress functions run on scanned issues', () => {
     const rollup = rollupByJourney(issues)
     expect(rollup.map((r) => r.journey)).toEqual(['browse', 'product', 'cart', 'checkout', 'other'])
-    expect(rollup.find((r) => r.journey === 'other')!.total).toBe(issues.length)
+    expect(rollup.find((r) => r.journey === 'other')!.total).toBe(issues.filter((i) => !isBestPractice(i)).length)
     const split = scannerSplit(issues)
-    // Needs-review items are not barriers yet, so the split counts only confirmed ones.
-    expect(split.automated).toBe(issues.filter((i) => i.status !== 'needs-review').length)
+    // Needs-review items and best-practice improvements are not barriers, so the split counts only confirmed ones.
+    expect(split.automated).toBe(issues.filter(isBarrier).length)
     expect(split.byMethod.map((m) => m.method)).toEqual(['axe'])
     expect(remediationQueue(issues)[0].severity).toBe('blocker')
     expect(sortIssues(issues, 'sc', 'asc').at(-1)!.sc).toEqual([]) // best practice sorts last

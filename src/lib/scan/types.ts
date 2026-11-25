@@ -7,6 +7,14 @@ export interface ScanNode {
   target: string
   html: string
   failureSummary: string
+  /** Why axe could not decide (needs-review results); not present on older responses. */
+  reasons?: string[]
+}
+
+export interface RuleSummary {
+  id: string
+  tags: string[]
+  nodeCount: number
 }
 
 export interface ScanRule {
@@ -29,6 +37,9 @@ export interface ScanPageResult {
   violations: ScanRule[]
   incomplete: ScanRule[]
   passesCount: number
+  /** Missing on responses and saved scans from before passes were recorded. */
+  passes?: RuleSummary[]
+  inapplicable?: { id: string; tags: string[] }[]
   links: string[]
   blockedRequests?: number
 }

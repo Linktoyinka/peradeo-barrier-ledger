@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useLedger } from '../stores/ledger'
 import { CRITERIA } from '../data/wcag'
-import { CONFORMANCE_LABEL, acrPlainText, buildAcr, type Conformance } from '../lib/acr'
+import { CONFORMANCE_LABEL, acrPlainText, automatedSummaryLine, buildAcr, type Conformance } from '../lib/acr'
 import { formatDate, formatDateLong } from '../lib/meta'
 import { usePageTitle } from '../lib/title'
 import Glyph from '../components/Glyph.vue'
@@ -13,7 +13,9 @@ usePageTitle(() => 'Conformance report')
 const ledger = useLedger()
 const engagement = computed(() => ledger.engagement)
 const automatedOnly = computed(() => engagement.value.automatedOnly === true)
-const acr = computed(() => buildAcr(ledger.issues, CRITERIA, engagement.value.notApplicable, { automatedOnly: automatedOnly.value }))
+const acr = computed(() =>
+  buildAcr(ledger.issues, CRITERIA, engagement.value.notApplicable, { automatedOnly: automatedOnly.value, coverage: engagement.value.coverage }),
+)
 const productName = computed(() => {
   const e = engagement.value
   if (ledger.isSample || e.siteKind === 'store') return `${e.client} online store`
@@ -99,8 +101,9 @@ function print() {
       <div class="col-span-2 lg:col-span-3">
         <dt class="text-muted">Evaluation methods</dt>
         <dd v-if="automatedOnly" class="text-ink">
-          Automated axe-core scan of {{ scannedPages.length }} page{{ scannedPages.length === 1 ? '' : 's' }} ({{ scannedPages.join(', ') }}). No manual testing yet, so criteria
-          without findings are reported as Not evaluated rather than Supports.
+          Automated axe-core scan of {{ scannedPages.length === 1 ? '1 page' : `${scannedPages.length} pages` }} ({{ scannedPages.join(', ') }}). No manual testing yet, so
+          criteria without findings are reported as Not evaluated rather than Supports.
+          <template v-for="note in engagement.coverageNotes ?? []" :key="note"> {{ note }}</template>
         </dd>
         <dd v-else class="text-ink">
           axe, WAVE and Lighthouse scans; manual testing with keyboard only, NVDA with Firefox, VoiceOver with Safari (macOS and iOS), TalkBack with Chrome, 200% and 400% zoom, and code inspection across
@@ -134,6 +137,9 @@ function print() {
           </tbody>
         </table>
       </div>
+
+      <p v-if="acr.automated" class="mt-3 max-w-3xl text-[0.9375rem] text-body">{{ automatedSummaryLine(acr.automated) }}</p>
+      <p v-else-if="automatedOnly" class="mt-3 max-w-3xl text-sm text-muted">This scan has no record of which automated checks passed, so the remarks use general wording.</p>
 
       <details class="no-print mt-4 max-w-3xl text-[0.9375rem]">
         <summary class="inline-flex min-h-10 cursor-pointer items-center font-semibold text-brand-700">How conformance is calculated</summary>

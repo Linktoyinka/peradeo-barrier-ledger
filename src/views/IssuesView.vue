@@ -287,7 +287,15 @@ function onSortSelect(value: string) {
           <tr v-for="issue in results" :key="issue.id" class="border-b border-line align-top hover:bg-surface">
             <td class="py-3 pr-4">
               <a :href="`#/issues/${issue.id}`" class="font-medium">{{ issue.title }}</a>
-              <p class="mt-0.5 break-words text-sm text-muted">{{ issue.id }} · {{ issue.page }}<template v-if="issue.manual"> · Manual</template></p>
+              <p class="mt-0.5 break-words text-sm text-muted">
+                {{ issue.id }} · {{ issue.page }}<template v-if="issue.manual"> · Manual</template
+                ><template v-else-if="issue.status !== 'needs-review' && issue.scan?.bestPractice"> · Best-practice improvement</template>
+              </p>
+              <p v-if="issue.status === 'needs-review' && issue.scan?.reasons?.length" class="mt-0.5 break-words text-sm text-body">
+                Why axe couldn't decide: {{ issue.scan.reasons[0].reason }}<template v-if="issue.scan.reasons.length > 1">
+                  (and {{ issue.scan.reasons.length - 1 }} more)</template
+                >
+              </p>
               <p class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-sm md:hidden">
                 <StatusText :severity="issue.severity" />
                 <StatusText :status="issue.status" />

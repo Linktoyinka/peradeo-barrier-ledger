@@ -67,6 +67,16 @@ export interface ScanOrigin {
   mappingNote: string
   /** True when the After code came from a fix template and must be reviewed before shipping. */
   suggestedFix: boolean
+  /** Why axe could not decide (needs-review items), grouped, most common first. */
+  reasons?: { reason: string; count: number; selectors: string[] }[]
+  /** Why a failed rule was sent to review instead of logged as a barrier (experimental and similar rules). */
+  reviewNote?: string
+}
+
+/** Which automated checks ran and passed, per rule, for "Not evaluated" remarks in the report. */
+export interface AutomatedCoverage {
+  pages: number
+  rules: { id: string; tags: string[]; passedOn: number[]; ranOn: number[] }[]
 }
 
 export interface Issue {
@@ -126,4 +136,8 @@ export interface Engagement {
   siteKind?: 'store' | 'site'
   /** Page URLs in scope. */
   pages?: string[]
+  /** Rules axe ran and passed. Missing on scans saved before passes were recorded. */
+  coverage?: AutomatedCoverage
+  /** What the scan could not reach, for example embedded frames. */
+  coverageNotes?: string[]
 }

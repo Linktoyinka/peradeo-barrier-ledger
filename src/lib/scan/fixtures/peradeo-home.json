@@ -1,0 +1,1535 @@
+{
+  "url": "https://peradeo.com/",
+  "finalUrl": "https://peradeo.com/",
+  "title": "Peradeo - Web Accessibility Audit & WCAG 2.0/2.1/2.2 AA Compliance Services",
+  "scannedAt": "2026-11-25T16:11:16.230Z",
+  "axeVersion": "4.14.1",
+  "violations": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "tags": [
+        "cat.semantics",
+        "wcag21a",
+        "wcag253",
+        "EN-301-549",
+        "EN-9.2.5.3",
+        "RGAAv4",
+        "RGAA-6.1.5"
+      ],
+      "help": "Elements must have their visible text as part of their accessible name",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=axeAPI",
+      "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+      "nodeCount": 11,
+      "nodes": [
+        {
+          "target": ".mb-8.rounded-2xl[href$=\"web-accessibility\"]",
+          "html": "<a data-v-c5ebec87=\"\" href=\"/services/web-accessibility\" class=\"group block mb-8 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 rounded-2xl\" aria-label=\"Explore our Web Accessibility Audit and Remediation service\">",
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        },
+        {
+          "target": ".rounded-2xl.block[href$=\"web-app-development\"]",
+          "html": "<a data-v-c5ebec87=\"\" href=\"/services/web-app-development\" class=\"group block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 rounded-2xl\" aria-label=\"Explore our Web App Development service\">",
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        },
+        {
+          "target": ".lg\\:grid-cols-3.lg\\:gap-8.md\\:grid-cols-2 > .rounded-2xl.block.group:nth-child(2)",
+          "html": "<a data-v-c5ebec87=\"\" href=\"/services/mobile-app-development\" class=\"group block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 rounded-2xl\" aria-label=\"Explore our Mobile App Development service\">",
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        },
+        {
+          "target": ".rounded-2xl.block[href$=\"cloud-services\"]",
+          "html": "<a data-v-c5ebec87=\"\" href=\"/services/cloud-services\" class=\"group block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 rounded-2xl\" aria-label=\"Explore our Cloud & DevOps Services service\">",
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        },
+        {
+          "target": ".rounded-2xl.block.group:nth-child(4)",
+          "html": "<a data-v-c5ebec87=\"\" href=\"/services/full-stack-engineering\" class=\"group block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 rounded-2xl\" aria-label=\"Explore our Full Stack Engineering service\">",
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        },
+        {
+          "target": ".rounded-2xl.block[href$=\"ai-development\"]",
+          "html": "<a data-v-c5ebec87=\"\" href=\"/services/ai-development\" class=\"group block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 rounded-2xl\" aria-label=\"Explore our AI Development service\">",
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        },
+        {
+          "target": ".rounded-2xl.block[href$=\"cybersecurity\"]",
+          "html": "<a data-v-c5ebec87=\"\" href=\"/services/cybersecurity\" class=\"group block focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 rounded-2xl\" aria-label=\"Explore our Cybersecurity service\">",
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        },
+        {
+          "target": "a[href$=\"strapsco\"]",
+          "html": "<a data-v-c5ebec87=\"\" href=\"/case-studies/straps...\" class=\"block group bg-white...\" aria-label=\"View case study: Str...\">",
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        },
+        {
+          "target": "a[href$=\"canadalife\"]",
+          "html": "<a data-v-c5ebec87=\"\" href=\"/case-studies/canada...\" class=\"block group bg-white...\" aria-label=\"View case study: Can...\">",
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        },
+        {
+          "target": "a[href$=\"rbc-aml\"]",
+          "html": "<a data-v-c5ebec87=\"\" href=\"/case-studies/rbc-am...\" class=\"block group bg-white...\" aria-label=\"View case study: Roy...\">",
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        },
+        {
+          "target": "a[href$=\"uk-government\"]",
+          "html": "<a data-v-c5ebec87=\"\" href=\"/case-studies/uk-gov...\" class=\"block group bg-white...\" aria-label=\"View case study: UK ...\">",
+          "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+        }
+      ]
+    }
+  ],
+  "incomplete": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "nodeCount": 55,
+      "nodes": [
+        {
+          "target": ".md\\:text-base",
+          "html": "<p data-v-c5ebec87=\"\" class=\"text-sm md:text-base font-semibold uppercase tracking-wide text-blue-800 mb-4\"> Web Accessibility Audits &amp; Remediation </p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": "#homepage-hero-title",
+          "html": "<h1 data-v-c5ebec87=\"\" id=\"homepage-hero-title\" class=\"text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-6 leading-tight text-blue-700\"> Making the web accessible to everyone </h1>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".md\\:text-xl",
+          "html": "<p data-v-c5ebec87=\"\" class=\"text-lg md:text-xl lg:text-2xl mb-6 text-gray-700 max-w-2xl\"> We audit and fix websites to meet WCAG 2.0, 2.1, and 2.2 AA for organizations across the USA, Canada, Europe, Australia, and India — backed by expert full stack development, cloud, and DevOps services. </p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".lg\\:text-3xl",
+          "html": "<h3 data-v-c5ebec87=\"\" class=\"text-2xl lg:text-3xl font-bold\"> Web Accessibility Audit &amp; Remediation </h3>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".text-blue-50.max-w-3xl.mb-6",
+          "html": "<p data-v-c5ebec87=\"\" class=\"text-blue-50 text-lg mb-6 max-w-3xl\"> Complete accessibility services: expert audits with real assistive technologies, hands-on WCAG 2.0/2.1/2.2 AA fixes by developers, compliance documentation, and ongoing monitoring — for clients worldwide. </p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".bg-white\\/10.py-3.rounded-lg:nth-child(1) > span",
+          "html": "<span data-v-c5ebec87=\"\">Manual audits with NVDA, JAWS &amp; VoiceOver</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".bg-white\\/10.py-3.rounded-lg:nth-child(2) > span",
+          "html": "<span data-v-c5ebec87=\"\">WCAG 2.0/2.1/2.2 AA remediation by developers</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".bg-white\\/10.py-3.rounded-lg:nth-child(3) > span",
+          "html": "<span data-v-c5ebec87=\"\">VPAT / ACR &amp; compliance reporting</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".bg-white\\/10.py-3.rounded-lg:nth-child(4) > span",
+          "html": "<span data-v-c5ebec87=\"\">Accessibility statements &amp; legal-risk reviews</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".bg-white\\/10.py-3.rounded-lg:nth-child(5) > span",
+          "html": "<span data-v-c5ebec87=\"\">Team training &amp; ongoing monitoring</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".bg-white\\/10.py-3.rounded-lg:nth-child(6) > span",
+          "html": "<span data-v-c5ebec87=\"\">Accessible design &amp; development from day one</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": "#featured-case-studies-title",
+          "html": "<h2 data-v-c5ebec87=\"\" id=\"featured-case-studies-title\" class=\"text-3xl md:text-4xl font-bold mb-4 text-bluewhite-primary\"> Featured Case Studies </h2>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".max-w-4xl.leading-relaxed.text-gray-600",
+          "html": "<p data-v-c5ebec87=\"\" class=\"text-xl text-gray-600 max-w-4xl mx-auto leading-relaxed\"> Discover how we've helped businesses build accessible, compliant digital platforms and achieve remarkable results across finance, banking, and government. </p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": "a[href$=\"canadalife\"] > .overflow-hidden.rounded-3xl > .h-64.lg\\:h-72.relative > .bottom-4.right-4.left-4 > .justify-between.items-center.flex > .drop-shadow-lg.text-white.font-medium",
+          "html": "<span data-v-c5ebec87=\"\" class=\"text-white text-sm font-medium drop-shadow-lg\">Enterprise Solution</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": "a[href$=\"rbc-aml\"] > .overflow-hidden.rounded-3xl > .h-64.lg\\:h-72.relative > .bottom-4.right-4.left-4 > .justify-between.items-center.flex > .drop-shadow-lg.text-white.font-medium",
+          "html": "<span data-v-c5ebec87=\"\" class=\"text-white text-sm font-medium drop-shadow-lg\">AI-Powered System</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": "a[href$=\"uk-government\"] > .overflow-hidden.rounded-3xl > .h-64.lg\\:h-72.relative > .bottom-4.right-4.left-4 > .justify-between.items-center.flex > .drop-shadow-lg.text-white.font-medium",
+          "html": "<span data-v-c5ebec87=\"\" class=\"text-white text-sm font-medium drop-shadow-lg\">Digital Transformation</span>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".group-hover\\:text-blue-100",
+          "html": "<h3 class=\"text-2xl font-bold mb-4 group-hover:text-blue-100 transition-colors\" data-v-c5ebec87=\"\"> National Excellence </h3>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".group\\/item.justify-center.items-center:nth-child(1) > .text-left > .group-hover\\/item\\:text-blue-100.text-xl.font-semibold",
+          "html": "<p class=\"text-xl font-semibold group-hover/item:text-blue-100 transition-colors\" data-v-c5ebec87=\"\"> #3 Stripe Developer </p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".group\\/item.justify-center.items-center:nth-child(1) > .text-left > .text-blue-100.group-hover\\/item\\:text-blue-200",
+          "html": "<p class=\"text-blue-100 group-hover/item:text-blue-200 transition-colors\" data-v-c5ebec87=\"\"> In Canada </p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".group\\/item.justify-center.items-center:nth-child(2) > .text-left > .group-hover\\/item\\:text-blue-100.text-xl.font-semibold",
+          "html": "<p class=\"text-xl font-semibold group-hover/item:text-blue-100 transition-colors\" data-v-c5ebec87=\"\"> Top 10 in Canada for Vue.js </p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".group\\/item.justify-center.items-center:nth-child(2) > .text-left > .text-blue-100.group-hover\\/item\\:text-blue-200",
+          "html": "<p class=\"text-blue-100 group-hover/item:text-blue-200 transition-colors\" data-v-c5ebec87=\"\"> Ranked #7 nationally </p>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": "#accessibility-cta-title",
+          "html": "<h2 data-v-c5ebec87=\"\" id=\"accessibility-cta-title\" class=\"text-3xl md:text-4xl font-bold mb-4 text-white\"> Is Your Website Accessible to Everyone? </h2>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".text-blue-50.mb-8.max-w-3xl",
+          "html": "<p data-v-c5ebec87=\"\" class=\"text-xl text-blue-50 mb-8 max-w-3xl mx-auto\">",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": ".bg-transparent",
+          "html": "<a data-v-c5ebec87=\"\" href=\"/services/web-accessibility\" class=\"btn bg-transparent text-white border-2 border-white text-lg px-6 lg:px-8 py-3 lg:py-4 transition rounded-full font-semibold shadow-lg hover:bg-white/10 hover:shadow-2xl hover:scale-105\"> Learn About Our Audit Process </a>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "reasons": [
+            "Element's background color could not be determined due to a background gradient"
+          ]
+        },
+        {
+          "target": "div[data-v-43b6ca40=\"\"]:nth-child(1) > .text-bluewhite-primary.text-xl",
+          "html": "<h3 data-v-43b6ca40=\"\" class=\"text-xl font-bold mb-4 text-bluewhite-primary\">Peradeo</h3>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image",
+          "reasons": [
+            "Element's background color could not be determined due to a background image"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frame-tested",
+      "impact": "critical",
+      "tags": [
+        "cat.structure",
+        "best-practice",
+        "review-item"
+      ],
+      "help": "Frames should be tested with axe-core",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/frame-tested?application=axeAPI",
+      "description": "Ensure <iframe> and <frame> elements contain the axe-core script",
+      "nodeCount": 2,
+      "nodes": [
+        {
+          "target": ".h-full:nth-child(2) > .h-full[target=\"_blank\"][rel=\"noopener noreferrer\"] > iframe",
+          "html": "<iframe data-v-c5ebec87=\"\" src=\"https://clutch.co/share/badges/2577279/68233?utm_source=clutch_top_company_badge&utm_medium=image_embed\" title=\"Top Clutch Netlify Development Canada 2026\" loading=\"lazy\" tabindex=\"-1\" class=\"pointer-events-none w-full max-w-[220px] aspect-square border-0\">",
+          "failureSummary": "Fix all of the following:\n  The iframe still has to be tested with axe-core",
+          "reasons": [
+            "The iframe still has to be tested with axe-core"
+          ]
+        },
+        {
+          "target": ".h-full:nth-child(3) > .h-full[target=\"_blank\"][rel=\"noopener noreferrer\"] > iframe",
+          "html": "<iframe data-v-c5ebec87=\"\" src=\"https://clutch.co/sh...\" title=\"Top Clutch Artificia...\" loading=\"lazy\" tabindex=\"-1\" class=\"pointer-events-none ...\">",
+          "failureSummary": "Fix all of the following:\n  The iframe still has to be tested with axe-core",
+          "reasons": [
+            "The iframe still has to be tested with axe-core"
+          ]
+        }
+      ]
+    }
+  ],
+  "passesCount": 45,
+  "passes": [
+    {
+      "id": "aria-allowed-attr",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "nodeCount": 40
+    },
+    {
+      "id": "aria-allowed-role",
+      "tags": [
+        "cat.aria",
+        "best-practice"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "aria-conditional-attr",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "nodeCount": 40
+    },
+    {
+      "id": "aria-deprecated-role",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "aria-hidden-body",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag131",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.1.3.1",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-10.8.1"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "aria-hidden-focus",
+      "tags": [
+        "cat.name-role-value",
+        "wcag2a",
+        "wcag412",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-10.8.1"
+      ],
+      "nodeCount": 85
+    },
+    {
+      "id": "aria-prohibited-attr",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "nodeCount": 40
+    },
+    {
+      "id": "aria-required-attr",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "aria-roles",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "aria-valid-attr-value",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "nodeCount": 40
+    },
+    {
+      "id": "aria-valid-attr",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "nodeCount": 40
+    },
+    {
+      "id": "button-name",
+      "tags": [
+        "cat.name-role-value",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.9.1"
+      ],
+      "nodeCount": 3
+    },
+    {
+      "id": "bypass",
+      "tags": [
+        "cat.keyboard",
+        "wcag2a",
+        "wcag241",
+        "section508",
+        "section508.22.o",
+        "TTv5",
+        "TT9.a",
+        "EN-301-549",
+        "EN-9.2.4.1",
+        "RGAAv4",
+        "RGAA-12.7.1"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "color-contrast",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "nodeCount": 176
+    },
+    {
+      "id": "document-title",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag242",
+        "TTv5",
+        "TT12.a",
+        "EN-301-549",
+        "EN-9.2.4.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-8.5.1"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "duplicate-id-aria",
+      "tags": [
+        "cat.parsing",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-8.2.1"
+      ],
+      "nodeCount": 8
+    },
+    {
+      "id": "empty-heading",
+      "tags": [
+        "cat.name-role-value",
+        "best-practice"
+      ],
+      "nodeCount": 41
+    },
+    {
+      "id": "frame-title-unique",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag412",
+        "TTv5",
+        "TT12.d",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-2.2.1"
+      ],
+      "nodeCount": 2
+    },
+    {
+      "id": "heading-order",
+      "tags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "nodeCount": 41
+    },
+    {
+      "id": "html-has-lang",
+      "tags": [
+        "cat.language",
+        "wcag2a",
+        "wcag311",
+        "TTv5",
+        "TT11.a",
+        "EN-301-549",
+        "EN-9.3.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-8.3.1"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "html-lang-valid",
+      "tags": [
+        "cat.language",
+        "wcag2a",
+        "wcag311",
+        "TTv5",
+        "TT11.a",
+        "EN-301-549",
+        "EN-9.3.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-8.4.1"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "image-alt",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT7.a",
+        "TT7.b",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.1"
+      ],
+      "nodeCount": 17
+    },
+    {
+      "id": "image-redundant-alt",
+      "tags": [
+        "cat.text-alternatives",
+        "best-practice"
+      ],
+      "nodeCount": 17
+    },
+    {
+      "id": "label-content-name-mismatch",
+      "tags": [
+        "cat.semantics",
+        "wcag21a",
+        "wcag253",
+        "EN-301-549",
+        "EN-9.2.5.3",
+        "RGAAv4",
+        "RGAA-6.1.5"
+      ],
+      "nodeCount": 12
+    },
+    {
+      "id": "landmark-banner-is-top-level",
+      "tags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "landmark-contentinfo-is-top-level",
+      "tags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "landmark-main-is-top-level",
+      "tags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "landmark-no-duplicate-banner",
+      "tags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "landmark-no-duplicate-contentinfo",
+      "tags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "landmark-no-duplicate-main",
+      "tags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "landmark-one-main",
+      "tags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "landmark-unique",
+      "tags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "nodeCount": 12
+    },
+    {
+      "id": "link-in-text-block",
+      "tags": [
+        "cat.color",
+        "wcag2a",
+        "wcag141",
+        "TTv5",
+        "TT13.a",
+        "EN-301-549",
+        "EN-9.1.4.1",
+        "RGAAv4",
+        "RGAA-10.6.1"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "link-name",
+      "tags": [
+        "cat.name-role-value",
+        "wcag2a",
+        "wcag244",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.2.4.4",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-6.2.1"
+      ],
+      "nodeCount": 82
+    },
+    {
+      "id": "list",
+      "tags": [
+        "cat.structure",
+        "wcag2a",
+        "wcag131",
+        "EN-301-549",
+        "EN-9.1.3.1",
+        "RGAAv4",
+        "RGAA-9.3.1"
+      ],
+      "nodeCount": 15
+    },
+    {
+      "id": "listitem",
+      "tags": [
+        "cat.structure",
+        "wcag2a",
+        "wcag131",
+        "EN-301-549",
+        "EN-9.1.3.1",
+        "RGAAv4",
+        "RGAA-9.3.1"
+      ],
+      "nodeCount": 66
+    },
+    {
+      "id": "meta-viewport-large",
+      "tags": [
+        "cat.sensory-and-visual-cues",
+        "best-practice"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "meta-viewport",
+      "tags": [
+        "cat.sensory-and-visual-cues",
+        "wcag2aa",
+        "wcag144",
+        "EN-301-549",
+        "EN-9.1.4.4",
+        "ACT",
+        "RGAAv4",
+        "RGAA-10.4.2"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "nested-interactive",
+      "tags": [
+        "cat.keyboard",
+        "wcag2a",
+        "wcag412",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ],
+      "nodeCount": 15
+    },
+    {
+      "id": "page-has-heading-one",
+      "tags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "presentation-role-conflict",
+      "tags": [
+        "cat.aria",
+        "best-practice",
+        "ACT"
+      ],
+      "nodeCount": 5
+    },
+    {
+      "id": "region",
+      "tags": [
+        "cat.keyboard",
+        "best-practice",
+        "RGAAv4",
+        "RGAA-9.2.1"
+      ],
+      "nodeCount": 514
+    },
+    {
+      "id": "skip-link",
+      "tags": [
+        "cat.keyboard",
+        "best-practice",
+        "RGAAv4",
+        "RGAA-12.7.1"
+      ],
+      "nodeCount": 1
+    },
+    {
+      "id": "tabindex",
+      "tags": [
+        "cat.keyboard",
+        "best-practice"
+      ],
+      "nodeCount": 3
+    },
+    {
+      "id": "target-size",
+      "tags": [
+        "cat.sensory-and-visual-cues",
+        "wcag22aa",
+        "wcag258",
+        "EN-301-549v4",
+        "EN-9.2.5.8"
+      ],
+      "nodeCount": 84
+    }
+  ],
+  "inapplicable": [
+    {
+      "id": "accesskeys",
+      "tags": [
+        "cat.keyboard",
+        "best-practice"
+      ]
+    },
+    {
+      "id": "area-alt",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag244",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.2.4.4",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.2"
+      ]
+    },
+    {
+      "id": "aria-braille-equivalent",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2"
+      ]
+    },
+    {
+      "id": "aria-command-name",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.9.1"
+      ]
+    },
+    {
+      "id": "aria-dialog-name",
+      "tags": [
+        "cat.aria",
+        "best-practice"
+      ]
+    },
+    {
+      "id": "aria-input-field-name",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "TTv5",
+        "TT5.c",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.1.1"
+      ]
+    },
+    {
+      "id": "aria-meter-name",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag111",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "RGAAv4",
+        "RGAA-11.1.1"
+      ]
+    },
+    {
+      "id": "aria-progressbar-name",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag111",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "RGAAv4",
+        "RGAA-11.1.1"
+      ]
+    },
+    {
+      "id": "aria-required-children",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag131",
+        "EN-301-549",
+        "EN-9.1.3.1",
+        "RGAAv4",
+        "RGAA-9.3.1"
+      ]
+    },
+    {
+      "id": "aria-required-parent",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag131",
+        "EN-301-549",
+        "EN-9.1.3.1",
+        "RGAAv4",
+        "RGAA-9.3.1"
+      ]
+    },
+    {
+      "id": "aria-tab-name",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "TTv5",
+        "TT5.c",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ]
+    },
+    {
+      "id": "aria-text",
+      "tags": [
+        "cat.aria",
+        "best-practice"
+      ]
+    },
+    {
+      "id": "aria-toggle-field-name",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "TTv5",
+        "TT5.c",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-7.1.1"
+      ]
+    },
+    {
+      "id": "aria-tooltip-name",
+      "tags": [
+        "cat.aria",
+        "wcag2a",
+        "wcag412",
+        "EN-301-549",
+        "EN-9.4.1.2"
+      ]
+    },
+    {
+      "id": "aria-treeitem-name",
+      "tags": [
+        "cat.aria",
+        "best-practice"
+      ]
+    },
+    {
+      "id": "autocomplete-valid",
+      "tags": [
+        "cat.forms",
+        "wcag21aa",
+        "wcag135",
+        "EN-301-549",
+        "EN-9.1.3.5",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.13.1"
+      ]
+    },
+    {
+      "id": "avoid-inline-spacing",
+      "tags": [
+        "cat.structure",
+        "wcag21aa",
+        "wcag1412",
+        "EN-301-549",
+        "EN-9.1.4.12",
+        "ACT"
+      ]
+    },
+    {
+      "id": "blink",
+      "tags": [
+        "cat.time-and-media",
+        "wcag2a",
+        "wcag222",
+        "section508",
+        "section508.22.j",
+        "TTv5",
+        "TT2.b",
+        "EN-301-549",
+        "EN-9.2.2.2",
+        "RGAAv4",
+        "RGAA-13.8.1"
+      ]
+    },
+    {
+      "id": "definition-list",
+      "tags": [
+        "cat.structure",
+        "wcag2a",
+        "wcag131",
+        "EN-301-549",
+        "EN-9.1.3.1",
+        "RGAAv4",
+        "RGAA-9.3.3"
+      ]
+    },
+    {
+      "id": "dlitem",
+      "tags": [
+        "cat.structure",
+        "wcag2a",
+        "wcag131",
+        "EN-301-549",
+        "EN-9.1.3.1",
+        "RGAAv4",
+        "RGAA-9.3.3"
+      ]
+    },
+    {
+      "id": "empty-table-header",
+      "tags": [
+        "cat.name-role-value",
+        "best-practice"
+      ]
+    },
+    {
+      "id": "form-field-multiple-labels",
+      "tags": [
+        "cat.forms",
+        "wcag2a",
+        "wcag332",
+        "TTv5",
+        "TT5.c",
+        "EN-301-549",
+        "EN-9.3.3.2",
+        "RGAAv4",
+        "RGAA-11.2.1"
+      ]
+    },
+    {
+      "id": "frame-focusable-content",
+      "tags": [
+        "cat.keyboard",
+        "wcag2a",
+        "wcag211",
+        "TTv5",
+        "TT4.a",
+        "EN-301-549",
+        "EN-9.2.1.1",
+        "RGAAv4",
+        "RGAA-7.3.2"
+      ]
+    },
+    {
+      "id": "frame-title",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.i",
+        "TTv5",
+        "TT12.d",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "RGAAv4",
+        "RGAA-2.1.1"
+      ]
+    },
+    {
+      "id": "html-xml-lang-mismatch",
+      "tags": [
+        "cat.language",
+        "wcag2a",
+        "wcag311",
+        "EN-301-549",
+        "EN-9.3.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-8.3.1"
+      ]
+    },
+    {
+      "id": "input-button-name",
+      "tags": [
+        "cat.name-role-value",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT5.c",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.9.1"
+      ]
+    },
+    {
+      "id": "input-image-alt",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT7.a",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.3"
+      ]
+    },
+    {
+      "id": "label-title-only",
+      "tags": [
+        "cat.forms",
+        "best-practice"
+      ]
+    },
+    {
+      "id": "label",
+      "tags": [
+        "cat.forms",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.n",
+        "TTv5",
+        "TT5.c",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.1.1"
+      ]
+    },
+    {
+      "id": "marquee",
+      "tags": [
+        "cat.parsing",
+        "wcag2a",
+        "wcag222",
+        "TTv5",
+        "TT2.b",
+        "EN-301-549",
+        "EN-9.2.2.2",
+        "RGAAv4",
+        "RGAA-13.8.1"
+      ]
+    },
+    {
+      "id": "meta-refresh",
+      "tags": [
+        "cat.time-and-media",
+        "wcag2a",
+        "wcag221",
+        "TTv5",
+        "TT8.a",
+        "EN-301-549",
+        "EN-9.2.2.1",
+        "RGAAv4",
+        "RGAA-13.1.2"
+      ]
+    },
+    {
+      "id": "object-alt",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "section508",
+        "section508.22.a",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "RGAAv4",
+        "RGAA-1.1.6"
+      ]
+    },
+    {
+      "id": "role-img-alt",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT7.a",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.1"
+      ]
+    },
+    {
+      "id": "scope-attr-valid",
+      "tags": [
+        "cat.tables",
+        "best-practice"
+      ]
+    },
+    {
+      "id": "scrollable-region-focusable",
+      "tags": [
+        "cat.keyboard",
+        "wcag2a",
+        "wcag211",
+        "wcag213",
+        "TTv5",
+        "TT4.a",
+        "EN-301-549",
+        "EN-9.2.1.1",
+        "EN-9.2.1.3",
+        "RGAAv4",
+        "RGAA-7.3.2"
+      ]
+    },
+    {
+      "id": "select-name",
+      "tags": [
+        "cat.forms",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.n",
+        "TTv5",
+        "TT5.c",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.1.1"
+      ]
+    },
+    {
+      "id": "server-side-image-map",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag211",
+        "section508",
+        "section508.22.f",
+        "TTv5",
+        "TT4.a",
+        "EN-301-549",
+        "EN-9.2.1.1",
+        "RGAAv4",
+        "RGAA-1.1.4"
+      ]
+    },
+    {
+      "id": "summary-name",
+      "tags": [
+        "cat.name-role-value",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.4.1.2"
+      ]
+    },
+    {
+      "id": "svg-img-alt",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT7.a",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.5"
+      ]
+    },
+    {
+      "id": "table-duplicate-name",
+      "tags": [
+        "cat.tables",
+        "best-practice",
+        "RGAAv4",
+        "RGAA-5.2.1"
+      ]
+    },
+    {
+      "id": "td-headers-attr",
+      "tags": [
+        "cat.tables",
+        "wcag2a",
+        "wcag131",
+        "section508",
+        "section508.22.g",
+        "TTv5",
+        "TT14.b",
+        "EN-301-549",
+        "EN-9.1.3.1",
+        "RGAAv4",
+        "RGAA-5.7.4"
+      ]
+    },
+    {
+      "id": "th-has-data-cells",
+      "tags": [
+        "cat.tables",
+        "wcag2a",
+        "wcag131",
+        "section508",
+        "section508.22.g",
+        "TTv5",
+        "TT14.b",
+        "EN-301-549",
+        "EN-9.1.3.1",
+        "RGAAv4",
+        "RGAA-5.7.1"
+      ]
+    },
+    {
+      "id": "valid-lang",
+      "tags": [
+        "cat.language",
+        "wcag2aa",
+        "wcag312",
+        "TTv5",
+        "TT11.b",
+        "EN-301-549",
+        "EN-9.3.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-8.8.1"
+      ]
+    },
+    {
+      "id": "video-caption",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag122",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT17.a",
+        "EN-301-549",
+        "EN-9.1.2.2",
+        "RGAAv4",
+        "RGAA-4.3.1"
+      ]
+    },
+    {
+      "id": "no-autoplay-audio",
+      "tags": [
+        "cat.time-and-media",
+        "wcag2a",
+        "wcag142",
+        "TTv5",
+        "TT2.a",
+        "EN-301-549",
+        "EN-9.1.4.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-4.10.1"
+      ]
+    }
+  ],
+  "links": [
+    "https://peradeo.com/services",
+    "https://peradeo.com/services/web-accessibility",
+    "https://peradeo.com/services/web-app-development",
+    "https://peradeo.com/services/mobile-app-development",
+    "https://peradeo.com/services/cloud-services",
+    "https://peradeo.com/services/full-stack-engineering",
+    "https://peradeo.com/services/ai-development",
+    "https://peradeo.com/services/cybersecurity",
+    "https://peradeo.com/services/seo-services",
+    "https://peradeo.com/technologies",
+    "https://peradeo.com/technologies/php",
+    "https://peradeo.com/technologies/javascript",
+    "https://peradeo.com/technologies/react",
+    "https://peradeo.com/technologies/vuejs",
+    "https://peradeo.com/technologies/nodejs",
+    "https://peradeo.com/technologies/python",
+    "https://peradeo.com/technologies/laravel",
+    "https://peradeo.com/technologies/wordpress",
+    "https://peradeo.com/technologies/shopify",
+    "https://peradeo.com/technologies/angular",
+    "https://peradeo.com/technologies/codeigniter",
+    "https://peradeo.com/technologies/react-native",
+    "https://peradeo.com/technologies/flutter",
+    "https://peradeo.com/case-studies",
+    "https://peradeo.com/testimonials",
+    "https://peradeo.com/blog",
+    "https://peradeo.com/about",
+    "https://peradeo.com/contact",
+    "https://peradeo.com/compliance/ada-title-ii-iii",
+    "https://peradeo.com/compliance/section-508",
+    "https://peradeo.com/compliance/aoda",
+    "https://peradeo.com/compliance/accessible-canada-act",
+    "https://peradeo.com/compliance/accessible-bc-act",
+    "https://peradeo.com/compliance/accessibility-for-manitobans-act",
+    "https://peradeo.com/compliance/nova-scotia-accessibility-act",
+    "https://peradeo.com/compliance/european-accessibility-act",
+    "https://peradeo.com/compliance/en-301-549",
+    "https://peradeo.com/compliance/uk-equality-act-psbar",
+    "https://peradeo.com/compliance/disability-discrimination-act-australia",
+    "https://peradeo.com/compliance/ahrc-digital-access-guidelines",
+    "https://peradeo.com/compliance/rpwd-act",
+    "https://peradeo.com/compliance/sebi-accessibility",
+    "https://peradeo.com/compliance/is-17802-gigw",
+    "https://peradeo.com/compliance/israel-is-5568",
+    "https://peradeo.com/compliance/japan-jis-x-8341-3",
+    "https://peradeo.com/compliance/brazil-lbi",
+    "https://peradeo.com/compliance/new-zealand-norway-and-beyond",
+    "https://peradeo.com/case-studies/strapsco",
+    "https://peradeo.com/case-studies/canadalife",
+    "https://peradeo.com/case-studies/rbc-aml"
+  ],
+  "blockedRequests": 0
+}

@@ -9,6 +9,8 @@ import {
   sameOriginPageLinks,
   targetToSelector,
   trimRule,
+  trimRuleSummaries,
+  MAX_REASONS,
   type RawAxeRule,
 } from './trim.js'
 
@@ -67,6 +69,37 @@ describe('trimRule', () => {
     expect(targetToSelector(['iframe#pay', '#card-number'])).toBe('iframe#pay >>> #card-number')
     expect(targetToSelector([['my-widget', 'button']])).toBe('my-widget >>> button')
     expect(targetToSelector('#plain')).toBe('#plain')
+  })
+})
+
+describe('undecided reasons and passed rules', () => {
+  it('keeps short, unique reasons per node, capped', () => {
+    const r = rule(1)
+    r.nodes[0].reasons = [
+      "Element's background color could not be determined due to a background image",
+      "Element's background color could not be determined due to a background image",
+      'b',
+      'c',
+      'd',
+      'x'.repeat(500),
+    ]
+    const node = trimRule(r).nodes[0]
+    expect(node.reasons).toHaveLength(MAX_REASONS)
+    expect(node.reasons![0]).toMatch(/background image$/)
+    expect(new Set(node.reasons).size).toBe(node.reasons!.length)
+  })
+
+  it('omits reasons when there are none, so violations stay small', () => {
+    expect(trimRule(rule(1)).nodes[0]).not.toHaveProperty('reasons')
+    const empty = rule(1)
+    empty.nodes[0].reasons = []
+    expect(trimRule(empty).nodes[0]).not.toHaveProperty('reasons')
+  })
+
+  it('reduces passed rules to id, tags and node count, with no HTML', () => {
+    const out = trimRuleSummaries([{ id: 'image-alt', tags: ['wcag2a', 'wcag111'], nodeCount: 12, nodes: [{ html: '<img>' }] } as never])
+    expect(out).toEqual([{ id: 'image-alt', tags: ['wcag2a', 'wcag111'], nodeCount: 12 }])
+    expect(trimRuleSummaries([{ id: 'video-caption', tags: ['wcag122'] }])).toEqual([{ id: 'video-caption', tags: ['wcag122'], nodeCount: 0 }])
   })
 })
 

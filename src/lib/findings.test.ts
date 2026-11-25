@@ -23,6 +23,7 @@ import { buildAcr } from './acr'
 import { countByStatus, percentDone, remediationQueue, rollupByJourney } from './progress'
 import { generateStatement, knownLimitations } from './statement'
 import { CRITERIA } from '../data/wcag'
+import { isBarrier, isBestPractice, isImprovement } from './meta'
 import { SEED_ISSUES } from '../data/issues'
 import { useLedger } from '../stores/ledger'
 
@@ -161,9 +162,10 @@ describe('effects on the report, progress and statement', () => {
     expect(percentDone(counts)).toBe(0)
     expect(remediationQueue(list).some((i) => i.id === first.id)).toBe(true)
     expect(remediationQueue(list).some((i) => i.id === second.id)).toBe(false)
-    expect(rollupByJourney(list).find((r) => r.journey === 'other')!.total).toBe(list.length)
+    // Best-practice improvements are not barriers, so progress leaves them out.
+    expect(rollupByJourney(list).find((r) => r.journey === 'other')!.total).toBe(list.filter((i) => !isBestPractice(i)).length)
     const limits = knownLimitations(list).flatMap((g) => g.items)
-    const scanBarriers = base.filter((i) => i.status !== 'needs-review').length
+    const scanBarriers = base.filter(isBarrier).length
     expect(limits).toHaveLength(scanBarriers + 1) // the confirmed item joins, the dismissed one does not
     const statement = generateStatement(
       { organisation: '', jurisdiction: 'canada', email: '', phone: '', responseDays: 5, date: DATE },
@@ -177,18 +179,20 @@ describe('effects on the report, progress and statement', () => {
     const manual = createFinding(finding(), base, DATE)
     const confirmedReview = confirmReview(base.find((i) => i.status === 'needs-review')!, 'nvda', '', DATE)
     const list = [...base.filter((i) => i.id !== confirmedReview.id), confirmedReview, manual]
-    const barriersFromScan = base.filter((i) => i.status !== 'needs-review').length
+    const barriersFromScan = base.filter(isBarrier).length
     expect(findingSplit(list)).toEqual({ automated: barriersFromScan + 1, manual: 1 })
   })
 })
 
 describe('issues caption', () => {
   const base = scanToIssues([home, tickets])
-  const barriers = base.filter((i) => i.status !== 'needs-review').length
-  const review = base.length - barriers
+  const barriers = base.filter(isBarrier).length
+  const improvements = base.filter(isImprovement).length
+  const review = base.filter((i) => i.status === 'needs-review').length
 
-  it('counts barriers and items to review separately', () => {
-    expect(countCaption(base, base)).toBe(`${barriers} barriers and ${review} items to review`)
+  it('counts barriers, best-practice improvements and items to review separately', () => {
+    expect(barriers + improvements + review).toBe(base.length)
+    expect(countCaption(base, base)).toBe(`${barriers} barriers, ${improvements} best-practice improvements and ${review} items to review`)
     expect(countCaption(SEED_ISSUES, SEED_ISSUES)).toBe(`${SEED_ISSUES.length} barriers`)
     const one = [base.find((i) => i.status === 'needs-review')!]
     expect(countCaption(one, one)).toBe('0 barriers and 1 item to review')
@@ -198,7 +202,7 @@ describe('issues caption', () => {
     const shown = base.slice(0, 3)
     expect(countCaption(shown, base)).toBe(`Showing 3 of ${base.length}: 3 barriers`)
     const withDismissed = base.map((i) => (i.status === 'needs-review' ? dismissReview(i, 'Passes', DATE) : i))
-    expect(countCaption(withDismissed, withDismissed)).toBe(`${barriers} barriers, ${review} dismissed`)
+    expect(countCaption(withDismissed, withDismissed)).toBe(`${barriers} barriers and ${improvements} best-practice improvements, ${review} dismissed`)
   })
 })
 

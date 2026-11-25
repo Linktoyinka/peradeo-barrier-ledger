@@ -2,7 +2,8 @@
 
 import type { AssistiveTech, CodeLang, Issue, Journey, Method, Retest, Severity } from '../types'
 import { CRITERIA_BY_SC } from '../data/wcag'
-import { JOURNEYS, MANUAL_METHODS, METHOD_LABEL, SEVERITIES, isBarrier } from './meta'
+import { JOURNEYS, MANUAL_METHODS, METHOD_LABEL, SEVERITIES, isBarrier, isImprovement } from './meta'
+import { listJoin, plural } from './text'
 
 export interface FindingInput {
   /** Page URL or name, for example "/checkout/" or "Product page template". */
@@ -162,18 +163,20 @@ export function dismissReview(issue: Issue, note: string, date: string): Issue {
   }
 }
 
-function plural(n: number, one: string, many = `${one}s`) {
-  return `${n} ${n === 1 ? one : many}`
-}
-
-/** "23 barriers and 4 items to review", plus dismissed items, and "Showing x of y" when filtered. */
+/**
+ * "23 barriers and 4 items to review", with best-practice improvements and dismissed items counted
+ * separately, and "Showing x of y" when filtered.
+ */
 export function countCaption(shown: Issue[], all: Issue[]): string {
   const parts = (list: Issue[]) => {
     const barriers = list.filter(isBarrier).length
+    const improvements = list.filter(isImprovement).length
     const review = list.filter((i) => i.status === 'needs-review').length
     const dismissed = list.filter((i) => i.status === 'not-a-barrier').length
-    let text = plural(barriers, 'barrier')
-    if (review) text += ` and ${plural(review, 'item')} to review`
+    const items = [plural(barriers, 'barrier')]
+    if (improvements) items.push(plural(improvements, 'best-practice improvement'))
+    if (review) items.push(`${plural(review, 'item')} to review`)
+    let text = listJoin(items)
     if (dismissed) text += `, ${dismissed} dismissed`
     return text
   }

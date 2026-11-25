@@ -4,10 +4,12 @@
 // "needs review" results become issues with status needs-review, found by "axe-review", which mark
 // where manual testing has to start.
 
-import type { AssistiveTech, Engagement, Issue, Journey, Method, Retest, Severity, Status } from '../../types'
+import type { AssistiveTech, AutomatedCoverage, Engagement, Issue, Journey, Method, Retest, Severity, Status } from '../../types'
 import { SEVERITY_RANK } from '../meta'
 import { mapRuleToCriteria, severityFor } from './criteria'
 import { applyFixTemplate } from './fixes'
+import { classifyRule, frameCoverage, frameNote, groupReasons } from './classify'
+import { plural, verb } from '../text'
 import { journeyForUrl, looksLikeStore, SITE_JOURNEYS, STORE_JOURNEYS, type JourneyConfig } from './journeys'
 import type { ScanPageResult, ScanRule } from './types'
 
@@ -61,6 +63,22 @@ interface Draft {
   pageUrl: string
   rule: ScanRule
   review: boolean
+  /** Set when a failed rule was moved to review (experimental and similar). */
+  note?: string
+  bestPractice: boolean
+}
+
+function draftsFor(page: ScanPageResult, pageIndex: number): Draft[] {
+  const pageUrl = page.finalUrl || page.url
+  const out: Draft[] = []
+  for (const [kind, rules] of [['violation', page.violations], ['incomplete', page.incomplete]] as const) {
+    for (const rule of rules) {
+      const c = classifyRule(rule, kind)
+      if (c.cls === 'coverage') continue // recorded on the engagement instead
+      out.push({ pageIndex, pageUrl, rule, review: c.cls === 'review', note: c.note, bestPractice: c.cls === 'best-practice' })
+    }
+  }
+  return out
 }
 
 /** Rules that fire on the same first element on every page come from a shared template. */
@@ -89,14 +107,20 @@ function toIssue(d: Draft, id: string, journey: Journey, siteWide: boolean, date
     { help: rule.help, helpUrl: rule.helpUrl },
   )
   const page = pageLabel(d.pageUrl)
-  const elements = `${count} element${count === 1 ? '' : 's'}`
+  const elements = plural(count, 'element')
   const more = count > selectors.length ? `, and ${count - selectors.length} more` : ''
   const check = first ? firstSentence(first.failureSummary) : ''
 
-  const whyItFails = review
-    ? `axe could not decide whether ${elements} on this page pass: ${check || rule.help}. A person has to check ${count === 1 ? 'it' : 'them'}. Elements: ${selectors.join(', ')}${more}.`
-    : `${rule.description}. axe flagged ${elements} on this page: ${selectors.join(', ')}${more}.${check ? ` First element: ${check}.` : ''}`
-      .replace(/\.\./g, '.')
+  const whyItFails = d.note
+    ? `${rule.description}. axe flagged ${elements} on this page: ${selectors.join(', ')}${more}. ${d.note}`
+    : review
+      ? `axe could not decide whether ${elements} on this page ${verb(count, 'passes', 'pass')}: ${check || rule.help}. A person has to check ${verb(count, 'it', 'them')}. Elements: ${selectors.join(', ')}${more}.`
+      : `${rule.description}. axe flagged ${elements} on this page: ${selectors.join(', ')}${more}.${check ? ` First element: ${check}.` : ''}`.replace(/\.\./g, '.')
+  const reasons = review
+    ? d.note
+      ? [{ reason: d.note.replace(/\.$/, ''), count, selectors: rule.nodes.slice(0, 3).map((n) => n.target) }]
+      : groupReasons(rule.nodes)
+    : undefined
 
   const titleBase = fix.template ? fix.template.title(count) : rule.help
   const status: Status = review ? 'needs-review' : 'open'
@@ -128,7 +152,7 @@ function toIssue(d: Draft, id: string, journey: Journey, siteWide: boolean, date
         date,
         actor: 'Automated scan',
         status,
-        note: review ? 'axe-core marked this for manual review.' : `Found by axe-core on ${page}.`,
+        note: d.note ? `axe-core flagged this; sent to manual review. ${d.note}` : review ? 'axe-core marked this for manual review.' : `Found by axe-core on ${page}.`,
       },
     ],
     scan: {
@@ -142,6 +166,8 @@ function toIssue(d: Draft, id: string, journey: Journey, siteWide: boolean, date
       relatedSc: mapping.relatedSc,
       mappingNote: mapping.note,
       suggestedFix: !review && fix.after !== '',
+      ...(reasons?.length ? { reasons } : {}),
+      ...(d.note ? { reviewNote: d.note } : {}),
     },
   }
 }
@@ -156,15 +182,11 @@ export function scanToIssues(pages: ScanPageResult[], options: ConvertOptions = 
   const prefix = options.idPrefix ?? 'AX'
   const siteWide = siteWideKeys(pages)
 
-  const drafts: Draft[] = pages.flatMap((page, pageIndex) => [
-    ...page.violations.map((rule) => ({ pageIndex, pageUrl: page.finalUrl || page.url, rule, review: false })),
-    ...page.incomplete.map((rule) => ({ pageIndex, pageUrl: page.finalUrl || page.url, rule, review: true })),
-  ])
+  const drafts: Draft[] = pages.flatMap(draftsFor)
   const sev = (d: Draft) => SEVERITY_RANK[severityFor(d.rule.impact, mapRuleToCriteria(d.rule.id, d.rule.tags).bestPractice)]
-  drafts.sort(
-    (a, b) =>
-      Number(a.review) - Number(b.review) || a.pageIndex - b.pageIndex || sev(b) - sev(a) || a.rule.id.localeCompare(b.rule.id),
-  )
+  // Barriers first, then best-practice improvements, then items to review.
+  const group = (d: Draft) => (d.review ? 2 : d.bestPractice ? 1 : 0)
+  drafts.sort((a, b) => group(a) - group(b) || a.pageIndex - b.pageIndex || sev(b) - sev(a) || a.rule.id.localeCompare(b.rule.id))
 
   return drafts.map((d, i) =>
     toIssue(
@@ -175,6 +197,26 @@ export function scanToIssues(pages: ScanPageResult[], options: ConvertOptions = 
       date,
     ),
   )
+}
+
+/**
+ * Which rules ran and passed on which pages, for the report's "Not evaluated" remarks. Undefined when any
+ * page lacks pass data (responses from before it was recorded), so the report falls back to plain wording.
+ */
+export function automatedCoverage(pages: ScanPageResult[]): AutomatedCoverage | undefined {
+  if (!pages.length || pages.some((p) => !Array.isArray(p.passes))) return undefined
+  const rules = new Map<string, { id: string; tags: string[]; passedOn: number[]; ranOn: number[] }>()
+  const note = (id: string, tags: string[], page: number, passed: boolean) => {
+    const r = rules.get(id) ?? { id, tags: [...tags], passedOn: [], ranOn: [] }
+    if (!r.ranOn.includes(page)) r.ranOn.push(page)
+    if (passed && !r.passedOn.includes(page)) r.passedOn.push(page)
+    rules.set(id, r)
+  }
+  pages.forEach((p, i) => {
+    for (const r of p.passes ?? []) note(r.id, r.tags, i, true)
+    for (const r of [...p.violations, ...p.incomplete, ...(p.inapplicable ?? [])]) note(r.id, r.tags, i, false)
+  })
+  return { pages: pages.length, rules: [...rules.values()] }
 }
 
 /** Client name from the home page title ("Acme | Home" -> "Acme"), else the host without www. */
@@ -210,9 +252,11 @@ export function buildScanEngagement(pages: ScanPageResult[], options: { today?: 
     }
   })()
   const n = pages.length
+  const coverage = automatedCoverage(pages)
+  const notes = [frameNote(frameCoverage(pages), n)].filter(Boolean)
   return {
     client: clientName(pages),
-    clientSummary: `Automated scan of ${n} page${n === 1 ? '' : 's'} on ${host}`,
+    clientSummary: `Automated scan of ${plural(n, 'page')} on ${host}`,
     platform: 'Platform not recorded',
     standard: 'WCAG 2.2 Level AA',
     laws: [],
@@ -247,6 +291,8 @@ export function buildScanEngagement(pages: ScanPageResult[], options: { today?: 
       },
     ],
     notApplicable: {},
+    ...(coverage ? { coverage } : {}),
+    ...(notes.length ? { coverageNotes: notes } : {}),
     source: 'scan',
     automatedOnly: true,
     siteKind: isStore ? 'store' : 'site',

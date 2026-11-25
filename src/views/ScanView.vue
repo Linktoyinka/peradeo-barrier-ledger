@@ -16,6 +16,7 @@ import {
 } from '../lib/scan/progress'
 import type { ScanPageResult } from '../lib/scan/types'
 import { SEVERITIES, SEVERITY_LABEL } from '../lib/meta'
+import { findingsSentence, plural } from '../lib/text'
 import type { GlyphName } from '../components/Glyph.vue'
 import Glyph from '../components/Glyph.vue'
 
@@ -106,7 +107,9 @@ const summary = computed(() =>
     pages: doneRows.value.length,
     elapsedMs: elapsedMs.value,
     barriers: totals.value.barriers,
+    improvements: totals.value.improvements,
     review: totals.value.review,
+    frames: totals.value.frames,
     failed: failedRows.value.length,
   }),
 )
@@ -157,10 +160,9 @@ function messageOf(err: unknown): string {
   return err instanceof ScanRequestError ? err.message : 'Something went wrong. Try again.'
 }
 
+/** "8 barriers, 1 best-practice improvement and 2 items to review", classified as the ledger will file them. */
 function issueSummary(r: ScanPageResult): string {
-  const v = r.violations.length
-  const i = r.incomplete.length
-  return `${v} barrier${v === 1 ? '' : 's'}, ${i} to review`
+  return findingsSentence(runningTotals([r]), 'short')
 }
 
 // ── Step 1: address and page discovery ──
@@ -282,7 +284,7 @@ async function runScan() {
       row.state = 'done'
       row.detail = `${issueSummary(r)} · ${formatDuration(row.endedAt - row.startedAt)}`
       mapping.value = 0
-      say(`Page ${i + 1} of ${count} done: ${issueSummary(r)}. ${totals.value.barriers} barriers so far.`)
+      say(`Page ${i + 1} of ${count} done: ${issueSummary(r)}. ${plural(totals.value.barriers, 'barrier')} so far.`)
     } catch (err) {
       mapping.value = 0
       if (isAbort(err)) break
@@ -500,10 +502,14 @@ const SEV_CLASS = { blocker: 'text-sev-blocker', serious: 'text-sev-serious', mo
       <!-- Running totals -->
       <section aria-labelledby="totals-heading" class="mt-6">
         <h3 id="totals-heading" class="text-base font-semibold">{{ phase === 'scanning' ? 'Found so far' : 'Found' }}</h3>
-        <dl class="mt-2 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-line py-3 sm:grid-cols-4">
+        <dl class="mt-2 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-line py-3 sm:grid-cols-5">
           <div>
             <dt class="text-sm text-muted">Barriers</dt>
             <dd class="text-2xl font-bold tabular-nums text-ink">{{ totals.barriers }}</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-muted">Best practice</dt>
+            <dd class="text-2xl font-bold tabular-nums text-ink">{{ totals.improvements }}</dd>
           </div>
           <div>
             <dt class="text-sm text-muted">To review</dt>

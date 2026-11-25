@@ -223,6 +223,26 @@ function deleteFinding() {
           </dl>
         </section>
 
+        <section v-if="issue.scan?.reasons?.length && (issue.status === 'needs-review' || issue.scan.reviewNote)" aria-labelledby="reasons-heading">
+          <h2 id="reasons-heading" class="text-lg font-semibold">{{ issue.scan.reviewNote ? 'Why this needs a person' : "Why axe couldn't decide" }}</h2>
+          <p v-if="!issue.scan.reviewNote && issue.scan.nodeCount > 25" class="mt-1 text-sm text-muted">
+            Counted across the first 25 of the {{ issue.scan.nodeCount }} flagged elements.
+          </p>
+          <ul class="mt-3 space-y-3">
+            <li v-for="r in issue.scan.reasons" :key="r.reason" class="border-l-2 border-line-strong pl-3">
+              <p class="text-ink">{{ r.reason }}</p>
+              <p class="mt-0.5 text-sm text-muted">
+                {{ r.count === 1 ? '1 element' : `${r.count} elements` }}<template v-if="r.selectors.length">, for example</template>
+              </p>
+              <ul v-if="r.selectors.length" class="mt-1 space-y-0.5">
+                <li v-for="sel in r.selectors" :key="sel">
+                  <code class="break-all rounded bg-surface px-1.5 py-0.5 font-mono text-[0.8125rem] text-ink">{{ sel }}</code>
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+
         <section aria-labelledby="why-heading">
           <h2 id="why-heading" class="text-lg font-semibold">Why it fails</h2>
           <p class="mt-2 max-w-[68ch] [overflow-wrap:anywhere]">{{ issue.whyItFails }}</p>

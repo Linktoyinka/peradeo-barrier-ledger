@@ -3,7 +3,8 @@ import { computed } from 'vue'
 import { useLedger } from '../stores/ledger'
 import { CRITERIA_BY_SC } from '../data/wcag'
 import { remediationQueue, rollupByJourney, scannerSplit } from '../lib/progress'
-import { JOURNEY_LABEL, METHOD_LABEL, STATUSES, STATUS_LABEL, formatDate, isBarrier } from '../lib/meta'
+import { JOURNEY_LABEL, METHOD_LABEL, STATUSES, STATUS_LABEL, formatDate, isBarrier, isImprovement } from '../lib/meta'
+import { findingsSentence, plural, verb } from '../lib/text'
 import { findingSplit } from '../lib/findings'
 import { usePageTitle } from '../lib/title'
 import Glyph from '../components/Glyph.vue'
@@ -25,6 +26,8 @@ const host = computed(() => {
 })
 const reviewCount = computed(() => ledger.issues.filter((i) => i.status === 'needs-review').length)
 const barrierCount = computed(() => ledger.issues.filter(isBarrier).length)
+const improvements = computed(() => ledger.issues.filter(isImprovement))
+const findings = computed(() => findingsSentence({ barriers: barrierCount.value, improvements: improvements.value.length, review: reviewCount.value }))
 const found = computed(() => findingSplit(ledger.issues))
 // Scanned sites that are not stores only use some journeys; hide the empty ones.
 const rollup = computed(() => rollupByJourney(ledger.issues).filter((r) => !scanned.value || r.total > 0))
@@ -90,8 +93,7 @@ function reset() {
 
     <div v-if="scanned" class="topline mt-6 p-4 md:p-5">
       <p class="max-w-4xl text-[1.0625rem] text-ink">
-        Automated scan of {{ pageCount }} page{{ pageCount === 1 ? '' : 's' }} with axe-core found {{ barrierCount }} barrier{{ barrierCount === 1 ? '' : 's' }}
-        and {{ reviewCount }} item{{ reviewCount === 1 ? '' : 's' }} that need{{ reviewCount === 1 ? 's' : '' }} manual review. Automated tools catch only part of the barriers;
+        Automated scan of {{ plural(pageCount, 'page') }} with axe-core found {{ findings }}. Automated tools catch only part of the barriers;
         manual keyboard and screen-reader testing comes next.
       </p>
       <p v-if="ledger.storageNotice" class="mt-2 text-sm text-sev-serious">{{ ledger.storageNotice }}</p>
@@ -105,8 +107,9 @@ function reset() {
       <div>
         <dt class="text-muted">Scope</dt>
         <template v-if="scanned">
-          <dd class="font-semibold text-ink">{{ pageCount }} page{{ pageCount === 1 ? '' : 's' }}<template v-if="host"> on {{ host }}</template></dd>
+          <dd class="font-semibold text-ink">{{ plural(pageCount, 'page') }}<template v-if="host"> on {{ host }}</template></dd>
           <dd class="text-sm text-muted">Chosen on the scan screen</dd>
+          <dd v-for="note in engagement.coverageNotes ?? []" :key="note" class="mt-1 text-sm text-sev-serious">{{ note }}</dd>
         </template>
         <template v-else>
           <dd class="font-semibold text-ink">Browse, product page, cart and checkout</dd>
@@ -160,11 +163,11 @@ function reset() {
           </span>
           <div class="md:mt-3">
             <p class="text-sm text-muted">
-              Step {{ i + 1 }}
-              <span class="sr-only">, </span>
-              <span v-if="stepState(i + 1) === 'done'">· Complete</span>
-              <span v-else-if="stepState(i + 1) === 'current'" class="font-semibold text-brand-700">· Current step</span>
-              <span v-else>· Upcoming</span>
+              <!-- The middle dot is CSS generated content with empty alt text: seen, not read or copied. -->
+              Step {{ i + 1 }}<span class="sr-only">, </span>
+              <span v-if="stepState(i + 1) === 'done'" class="dot-sep">Complete</span>
+              <span v-else-if="stepState(i + 1) === 'current'" class="dot-sep font-semibold text-brand-700">Current step</span>
+              <span v-else class="dot-sep">Upcoming</span>
             </p>
             <h3 class="mt-0.5 text-base font-semibold" :class="stepState(i + 1) === 'current' ? 'text-brand-800' : 'text-ink'">{{ step.name }}</h3>
             <p class="mt-1 text-sm text-muted">
@@ -186,9 +189,10 @@ function reset() {
       <section aria-labelledby="progress-heading">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="progress-heading" class="text-xl font-semibold">Progress by journey</h2>
-          <p class="text-[0.9375rem] text-body">
-            <strong class="text-ink">{{ totals['fixed-retested'] }} of {{ fixable }}</strong> barriers fixed and retested
+          <p v-if="fixable" class="text-[0.9375rem] text-body">
+            <strong class="text-ink">{{ totals['fixed-retested'] }} of {{ fixable }}</strong> {{ fixable === 1 ? 'barrier' : 'barriers' }} fixed and retested
           </p>
+          <p v-else class="text-[0.9375rem] text-body">No confirmed barriers yet</p>
         </div>
 
         <ul class="mt-4 divide-y divide-line border-y border-line">
@@ -200,8 +204,11 @@ function reset() {
                 </a>
               </h3>
               <p class="text-sm text-muted">
-                <span class="font-semibold text-ink">{{ r.percentDone }}%</span> done
-                <template v-if="r.blockersOpen"> · <span class="font-semibold text-sev-blocker">{{ r.blockersOpen }} blocker{{ r.blockersOpen === 1 ? '' : 's' }} unresolved</span></template>
+                <template v-if="r.counts.open + r.counts['in-remediation'] + r.counts['fixed-retested']">
+                  <span class="font-semibold text-ink">{{ r.percentDone }}%</span> done
+                </template>
+                <template v-else>No confirmed barriers</template>
+                <template v-if="r.blockersOpen"> · <span class="font-semibold text-sev-blocker">{{ plural(r.blockersOpen, 'blocker') }} unresolved</span></template>
               </p>
             </div>
             <div class="mt-2 flex h-3 overflow-hidden rounded-sm bg-line" aria-hidden="true">
@@ -238,15 +245,20 @@ function reset() {
           </div>
         </dl>
         <p class="mt-4 text-body">
-          <strong class="text-ink">{{ reviewCount }} item{{ reviewCount === 1 ? '' : 's' }}</strong> axe could not decide on. Each one needs a person to check it.
+          <strong class="text-ink">{{ plural(reviewCount, 'item') }}</strong> axe could not decide on or marks as unconfirmed.
+          {{ reviewCount === 1 ? 'It needs' : 'Each one needs' }} a person to check it.
         </p>
         <p class="mt-3 text-body">
-          The {{ barrierCount }} barrier{{ barrierCount === 1 ? '' : 's' }} axe confirmed are a starting point. Keyboard, screen reader and zoom testing usually finds
+          <template v-if="barrierCount">The {{ plural(barrierCount, 'barrier') }} axe confirmed {{ verb(barrierCount, 'is', 'are') }} a starting point.</template>
+          <template v-else>axe confirmed no barriers on these pages, which is not the same as none.</template>
+          Keyboard, screen reader and zoom testing usually finds
           barriers no scanner can see, such as focus order, unclear link text and broken announcements.
         </p>
         <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           <a href="#/issues/new" class="btn btn-primary">Add a finding</a>
-          <a v-if="reviewCount" href="#/issues?status=needs-review" class="font-semibold">See the {{ reviewCount }} item{{ reviewCount === 1 ? '' : 's' }} to review</a>
+          <a v-if="reviewCount" href="#/issues?status=needs-review" class="font-semibold">
+            {{ reviewCount === 1 ? 'See the item to review' : `See the ${reviewCount} items to review` }}
+          </a>
         </div>
       </section>
 
@@ -297,7 +309,22 @@ function reset() {
             </div>
           </li>
         </ol>
+        <p v-if="!queue.length" class="py-3 text-body">No open barriers.</p>
         <p class="mt-3"><a href="#/issues?status=open">All open barriers</a></p>
+
+        <template v-if="improvements.length">
+          <h3 id="improvements-heading" class="mt-8 text-lg font-semibold">Best-practice improvements</h3>
+          <p class="mt-1 text-[0.9375rem] text-muted">
+            Not WCAG failures, so not counted as barriers or in the conformance report. Worth doing once the barriers are fixed.
+          </p>
+          <ul class="mt-3 divide-y divide-line border-y border-line" aria-labelledby="improvements-heading">
+            <li v-for="issue in improvements.slice(0, 6)" :key="issue.id" class="py-2.5">
+              <a :href="`#/issues/${issue.id}`" class="font-medium">{{ issue.title }}</a>
+              <span class="ml-2 text-sm text-muted">{{ issue.id }} · {{ issue.page }}</span>
+            </li>
+          </ul>
+          <p v-if="improvements.length > 6" class="mt-2 text-sm text-muted">And {{ improvements.length - 6 }} more in the issue list.</p>
+        </template>
       </section>
 
       <section aria-labelledby="activity-heading">

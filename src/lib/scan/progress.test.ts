@@ -3,6 +3,7 @@ import homeJson from './fixtures/w3c-bad-home.json'
 import ticketsJson from './fixtures/w3c-bad-tickets.json'
 import type { ScanPageResult } from './types'
 import { scanToIssues } from './convert'
+import { isBarrier, isImprovement } from '../meta'
 import {
   averagePageMs,
   DEFAULT_PAGE_MS,
@@ -72,19 +73,23 @@ describe('running totals', () => {
   it('counts barriers, review items and severities like the ledger does', () => {
     const t = runningTotals([home, tickets])
     const issues = scanToIssues([home, tickets])
-    const barriers = issues.filter((i) => i.status === 'open')
+    const barriers = issues.filter(isBarrier)
     expect(t.barriers).toBe(barriers.length)
-    expect(t.review).toBe(issues.length - barriers.length)
+    expect(t.improvements).toBe(issues.filter(isImprovement).length)
+    expect(t.review).toBe(issues.filter((i) => i.status === 'needs-review').length)
     for (const s of ['blocker', 'serious', 'moderate', 'minor'] as const) {
       expect(t.bySeverity[s], s).toBe(barriers.filter((i) => i.severity === s).length)
     }
-    expect(runningTotals([])).toEqual({ barriers: 0, review: 0, bySeverity: { blocker: 0, serious: 0, moderate: 0, minor: 0 } })
+    expect(runningTotals([])).toEqual({ barriers: 0, improvements: 0, review: 0, frames: 0, bySeverity: { blocker: 0, serious: 0, moderate: 0, minor: 0 } })
   })
 
   it('writes the finished summary', () => {
-    expect(scanSummary({ pages: 5, elapsedMs: 72_000, barriers: 41, review: 6 })).toBe('Scanned 5 pages in 1 min 12 s: 41 barriers, 6 to review.')
+    expect(scanSummary({ pages: 5, elapsedMs: 72_000, barriers: 41, review: 6 })).toBe('Scanned 5 pages in 1 min 12 s: 41 barriers and 6 items to review.')
     expect(scanSummary({ pages: 1, elapsedMs: 9_000, barriers: 1, review: 0, failed: 2 })).toBe(
-      'Scanned 1 page in 9 s: 1 barrier, 0 to review. 2 pages could not be scanned.',
+      'Scanned 1 page in 9 s: 1 barrier and 0 items to review. 2 pages could not be scanned.',
+    )
+    expect(scanSummary({ pages: 1, elapsedMs: 9_000, barriers: 0, improvements: 4, review: 1, frames: 1 })).toBe(
+      'Scanned 1 page in 9 s: 0 barriers, 4 best-practice improvements and 1 item to review. 1 embedded frame could not be scanned.',
     )
   })
 })

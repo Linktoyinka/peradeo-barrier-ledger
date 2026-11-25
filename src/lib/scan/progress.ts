@@ -1,7 +1,9 @@
 // Timing, estimates and running totals for the live scan view. Pure, so it can be tested.
 
 import type { Severity } from '../../types'
-import { mapRuleToCriteria, severityFor } from './criteria'
+import { severityFor } from './criteria'
+import { classifyRule, frameCoverage, frameNote } from './classify'
+import { findingsSentence, plural } from '../text'
 import type { ScanPageResult } from './types'
 
 /** Used for the estimate until the first page has finished. */
@@ -58,30 +60,52 @@ export function percentDone(done: number, total: number): number {
 export interface RunningTotals {
   /** One per axe rule per page, as they become issues in the ledger. */
   barriers: number
+  /** Best-practice findings: not WCAG failures, so not barriers. */
+  improvements: number
   review: number
+  /** Embedded frames axe could not scan. */
+  frames: number
+  /** Barriers only. */
   bySeverity: Record<Severity, number>
 }
 
-/** Totals for finished pages, using the same severity mapping as the ledger. */
+/** Totals for finished pages, classified exactly as the ledger will file them. */
 export function runningTotals(pages: ScanPageResult[]): RunningTotals {
   const bySeverity: Record<Severity, number> = { blocker: 0, serious: 0, moderate: 0, minor: 0 }
   let barriers = 0
+  let improvements = 0
   let review = 0
   for (const page of pages) {
-    for (const rule of page.violations) {
-      barriers++
-      bySeverity[severityFor(rule.impact, mapRuleToCriteria(rule.id, rule.tags).bestPractice)]++
+    for (const [kind, rules] of [['violation', page.violations], ['incomplete', page.incomplete]] as const) {
+      for (const rule of rules) {
+        const c = classifyRule(rule, kind).cls
+        if (c === 'barrier') {
+          barriers++
+          bySeverity[severityFor(rule.impact, false)]++
+        } else if (c === 'best-practice') improvements++
+        else if (c === 'review') review++
+      }
     }
-    review += page.incomplete.length
   }
-  return { barriers, review, bySeverity }
+  return { barriers, improvements, review, frames: frameCoverage(pages).frames, bySeverity }
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
-
-/** "Scanned 5 pages in 1 min 12 s: 41 barriers, 6 to review". */
-export function scanSummary(input: { pages: number; elapsedMs: number; barriers: number; review: number; failed?: number }): string {
-  let text = `Scanned ${plural(input.pages, 'page')} in ${formatDuration(input.elapsedMs)}: ${plural(input.barriers, 'barrier')}, ${input.review} to review`
-  if (input.failed) text += `. ${plural(input.failed, 'page')} could not be scanned`
-  return `${text}.`
+/** "Scanned 5 pages in 1 min 12 s: 41 barriers, 3 best-practice improvements and 6 items to review." */
+export function scanSummary(input: {
+  pages: number
+  elapsedMs: number
+  barriers: number
+  improvements?: number
+  review: number
+  failed?: number
+  frames?: number
+}): string {
+  let text = `Scanned ${plural(input.pages, 'page')} in ${formatDuration(input.elapsedMs)}: ${findingsSentence(
+    { barriers: input.barriers, improvements: input.improvements ?? 0, review: input.review },
+    'short',
+  )}.`
+  if (input.failed) text += ` ${plural(input.failed, 'page')} could not be scanned.`
+  const frames = frameNote({ frames: input.frames ?? 0, pages: 1 }, 1)
+  if (frames) text += ` ${frames.split('. ')[0]}.`
+  return text
 }
