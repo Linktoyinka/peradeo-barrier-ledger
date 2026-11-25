@@ -5,13 +5,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 4460",
-    "build": "vue-tsc --noEmit && vite build && node scripts/inline-css.mjs",
+    "build": "vue-tsc --noEmit && tsc -p api/tsconfig.json && vite build && node scripts/inline-css.mjs",
     "preview": "vite preview --port 4460 --strictPort",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck:api": "tsc -p api/tsconfig.json",
+    "scan": "tsx scripts/scan-local.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",
+    "@sparticuz/chromium": "^158.0.0",
+    "axe-core": "^4.14.1",
     "pinia": "^4.1.0",
+    "puppeteer-core": "^25.18.1",
     "vue": "^3.5.46"
   },
   "devDependencies": {
@@ -19,9 +24,13 @@
     "@types/node": "^26.6.6",
     "@vitejs/plugin-vue": "^6.0.11",
     "tailwindcss": "^4.1.0",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vite": "^6.4.6",
     "vitest": "^5.1.1",
     "vue-tsc": "^3.3.14"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

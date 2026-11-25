@@ -1,3 +1,10 @@
 {
-  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }]
+  "headers": [{ "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }],
+  "functions": {
+    "api/scan.ts": {
+      "memory": 1769,
+      "maxDuration": 60,
+      "includeFiles": "node_modules/{axe-core/axe.min.js,@sparticuz/chromium/bin/**}"
+    }
+  }
 }
