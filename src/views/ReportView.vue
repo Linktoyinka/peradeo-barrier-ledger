@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useLedger } from '../stores/ledger'
-import { engagement } from '../data/engagement'
 import { CRITERIA } from '../data/wcag'
 import { CONFORMANCE_LABEL, acrPlainText, buildAcr, type Conformance } from '../lib/acr'
 import { formatDate, formatDateLong } from '../lib/meta'
@@ -12,10 +11,29 @@ import type { Level } from '../types'
 usePageTitle(() => 'Conformance report')
 
 const ledger = useLedger()
-const acr = computed(() => buildAcr(ledger.issues, CRITERIA, engagement.notApplicable))
+const engagement = computed(() => ledger.engagement)
+const automatedOnly = computed(() => engagement.value.automatedOnly === true)
+const acr = computed(() => buildAcr(ledger.issues, CRITERIA, engagement.value.notApplicable, { automatedOnly: automatedOnly.value }))
+const productName = computed(() => {
+  const e = engagement.value
+  if (ledger.isSample || e.siteKind === 'store') return `${e.client} online store`
+  return `${e.client} website`
+})
+const scannedPages = computed(() => (engagement.value.pages ?? []).map((u) => {
+  try {
+    const x = new URL(u)
+    return `${x.pathname}${x.search}`
+  } catch {
+    return u
+  }
+}))
 const onlyGaps = ref(false)
 
-const CONFORMANCES: Conformance[] = ['supports', 'partially-supports', 'does-not-support', 'not-applicable']
+const CONFORMANCES = computed<Conformance[]>(() =>
+  automatedOnly.value
+    ? ['supports', 'partially-supports', 'does-not-support', 'not-applicable', 'not-evaluated']
+    : ['supports', 'partially-supports', 'does-not-support', 'not-applicable'],
+)
 const COLOR: Record<Conformance, string> = {
   supports: 'text-st-fixed',
   'partially-supports': 'text-st-progress',
@@ -36,7 +54,8 @@ const tables: { level: Level; title: string }[] = [
 ]
 
 async function copySummary() {
-  const text = acrPlainText(acr.value, { client: engagement.client, standard: engagement.standard, date: formatDate(engagement.reportDate) })
+  const e = engagement.value
+  const text = acrPlainText(acr.value, { client: e.client, standard: e.standard, date: formatDate(e.reportDate) })
   try {
     await navigator.clipboard.writeText(text)
     ledger.announce('Conformance summary copied to the clipboard.')
@@ -67,7 +86,7 @@ function print() {
     <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-line py-4 text-[0.9375rem] lg:grid-cols-3 lg:gap-x-10">
       <div class="col-span-2 lg:col-span-1">
         <dt class="text-muted">Product</dt>
-        <dd class="font-semibold text-ink">{{ engagement.client }} online store</dd>
+        <dd class="font-semibold text-ink">{{ productName }}</dd>
       </div>
       <div>
         <dt class="text-muted">Report date</dt>
@@ -79,7 +98,11 @@ function print() {
       </div>
       <div class="col-span-2 lg:col-span-3">
         <dt class="text-muted">Evaluation methods</dt>
-        <dd class="text-ink">
+        <dd v-if="automatedOnly" class="text-ink">
+          Automated axe-core scan of {{ scannedPages.length }} page{{ scannedPages.length === 1 ? '' : 's' }} ({{ scannedPages.join(', ') }}). No manual testing yet, so criteria
+          without findings are reported as Not evaluated rather than Supports.
+        </dd>
+        <dd v-else class="text-ink">
           axe, WAVE and Lighthouse scans; manual testing with keyboard only, NVDA with Firefox, VoiceOver with Safari (macOS and iOS), TalkBack with Chrome, 200% and 400% zoom, and code inspection across
           {{ engagement.templatesTested }} templates in the browse, product page, cart and checkout journeys.
         </dd>
@@ -119,6 +142,8 @@ function print() {
           <li><strong>Does not support:</strong> an unresolved blocker remains, or an unresolved serious barrier sits in a shared template and affects every page.</li>
           <li><strong>Partially supports:</strong> any other unresolved barrier, including ones marked won't fix.</li>
           <li><strong>Not applicable:</strong> the content type does not exist on the site (for example, no video) and nothing is mapped.</li>
+          <li v-if="automatedOnly"><strong>Not evaluated:</strong> automated testing found nothing, but only manual testing can show the criterion is met.</li>
+          <li v-if="automatedOnly"><strong>Needs manual review:</strong> items axe could not decide on. They are listed but do not change the result.</li>
         </ul>
         <p class="mt-2 text-muted">Change a barrier's status on its page and this report updates.</p>
       </details>
@@ -163,6 +188,10 @@ function print() {
                       <a :href="`#/issues/${i.id}`">{{ i.id }}</a>: {{ i.title }}<span v-if="i.status === 'wont-fix'" class="text-muted"> (won't fix: third-party)</span>
                     </li>
                   </ul>
+                  <p v-if="row.needsReview.length" class="mt-1 text-sm text-muted">
+                    Needs manual review:
+                    <template v-for="(i, n) in row.needsReview" :key="i.id"><a :href="`#/issues/${i.id}`">{{ i.id }}</a><template v-if="n < row.needsReview.length - 1">, </template></template>
+                  </p>
                   <p v-if="row.resolved.length" class="text-sm text-muted" :class="row.unresolved.length ? 'mt-1' : ''">
                     {{ row.resolved.length }} fixed and retested:
                     <template v-for="(i, n) in row.resolved" :key="i.id"><a :href="`#/issues/${i.id}`">{{ i.id }}</a><template v-if="n < row.resolved.length - 1">, </template></template>
@@ -172,12 +201,16 @@ function print() {
               </td>
             </tr>
             <tr v-if="rowsFor(t.level).length === 0">
-              <td colspan="3" class="py-4 text-body">Every Level {{ t.level }} criterion is supported or not applicable.</td>
+              <td colspan="3" class="py-4 text-body">
+                {{ automatedOnly ? `No Level ${t.level} criterion has a confirmed failure.` : `Every Level ${t.level} criterion is supported or not applicable.` }}
+              </td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
-    <p class="print-only mt-8 hidden text-sm text-muted">Concept by Abdullahi Afolabi. Sample data. Not affiliated with Peradeo Technologies Inc.</p>
+    <p class="print-only mt-8 hidden text-sm text-muted">
+      Concept by Abdullahi Afolabi. {{ ledger.isSample ? 'Sample data.' : 'Automated scan results.' }} Not affiliated with Peradeo Technologies Inc.
+    </p>
   </div>
 </template>

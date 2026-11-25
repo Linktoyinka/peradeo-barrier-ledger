@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useLedger } from '../stores/ledger'
-import { engagement } from '../data/engagement'
 import { CRITERIA_BY_SC } from '../data/wcag'
 import { remediationQueue, rollupByJourney, scannerSplit } from '../lib/progress'
 import { JOURNEY_LABEL, METHOD_LABEL, STATUSES, STATUS_LABEL, formatDate } from '../lib/meta'
@@ -10,10 +9,23 @@ import Glyph from '../components/Glyph.vue'
 import StatusText from '../components/StatusText.vue'
 import type { Status } from '../types'
 
-usePageTitle(() => `Overview: ${engagement.client}`)
-
 const ledger = useLedger()
-const rollup = computed(() => rollupByJourney(ledger.issues))
+const engagement = computed(() => ledger.engagement)
+usePageTitle(() => `Overview: ${engagement.value.client}`)
+
+const scanned = computed(() => !ledger.isSample)
+const pageCount = computed(() => engagement.value.pages?.length ?? engagement.value.templatesTested)
+const host = computed(() => {
+  try {
+    return new URL(engagement.value.pages?.[0] ?? '').hostname.replace(/^www\./, '')
+  } catch {
+    return ''
+  }
+})
+const reviewCount = computed(() => ledger.issues.filter((i) => i.status === 'needs-review').length)
+const barrierCount = computed(() => ledger.issues.length - reviewCount.value)
+// Scanned sites that are not stores only use some journeys; hide the empty ones.
+const rollup = computed(() => rollupByJourney(ledger.issues).filter((r) => !scanned.value || r.total > 0))
 const split = computed(() => scannerSplit(ledger.issues))
 const queue = computed(() => remediationQueue(ledger.issues).slice(0, 6))
 const totals = computed(() => {
@@ -38,10 +50,12 @@ const BAR: Record<Status, string> = {
   open: 'bg-st-open',
   'wont-fix': 'hatch',
 }
-const BAR_ORDER: Status[] = ['fixed-retested', 'in-remediation', 'open', 'wont-fix']
+const BAR_ORDER = computed<Status[]>(() =>
+  scanned.value ? ['fixed-retested', 'in-remediation', 'open', 'wont-fix', 'needs-review'] : ['fixed-retested', 'in-remediation', 'open', 'wont-fix'],
+)
 
 function stepState(n: number): 'done' | 'current' | 'upcoming' {
-  return n < engagement.currentStep ? 'done' : n === engagement.currentStep ? 'current' : 'upcoming'
+  return n < engagement.value.currentStep ? 'done' : n === engagement.value.currentStep ? 'current' : 'upcoming'
 }
 
 function reset() {
@@ -57,16 +71,27 @@ function reset() {
       <div class="max-w-3xl">
         <p class="text-[0.9375rem] font-medium text-brand-700">Accessibility audit and remediation</p>
         <h1 tabindex="-1" class="mt-1 text-3xl font-bold tracking-tight text-brand md:text-[2.5rem]">{{ engagement.client }}</h1>
-        <p class="mt-2 text-lg text-body">{{ engagement.clientSummary }}. {{ engagement.platform }}.</p>
+        <p class="mt-2 text-lg text-body">{{ engagement.clientSummary }}.<template v-if="!scanned"> {{ engagement.platform }}.</template></p>
       </div>
       <p class="text-sm text-muted lg:text-right">
-        Last updated {{ formatDate(engagement.reportDate) }}
+        <a href="#/scan" class="btn btn-secondary mb-2">Scan a site</a>
+        <br />
+        {{ scanned ? 'Scanned' : 'Last updated' }} {{ formatDate(engagement.reportDate) }}
         <template v-if="ledger.changedCount > 0">
           <br />
           {{ ledger.changedCount }} issue{{ ledger.changedCount === 1 ? '' : 's' }} changed in this browser.
           <button type="button" class="btn btn-quiet -mr-2 min-h-10 text-sm" @click="reset">Reset sample data</button>
         </template>
       </p>
+    </div>
+
+    <div v-if="scanned" class="topline mt-6 p-4 md:p-5">
+      <p class="max-w-4xl text-[1.0625rem] text-ink">
+        Automated scan of {{ pageCount }} page{{ pageCount === 1 ? '' : 's' }} with axe-core found {{ barrierCount }} barrier{{ barrierCount === 1 ? '' : 's' }}
+        and {{ reviewCount }} item{{ reviewCount === 1 ? '' : 's' }} that need{{ reviewCount === 1 ? 's' : '' }} manual review. Automated tools catch only part of the barriers;
+        manual keyboard and screen-reader testing comes next.
+      </p>
+      <p v-if="ledger.storageNotice" class="mt-2 text-sm text-sev-serious">{{ ledger.storageNotice }}</p>
     </div>
 
     <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-line py-4 text-[0.9375rem] lg:grid-cols-4 lg:gap-x-10">
@@ -76,17 +101,29 @@ function reset() {
       </div>
       <div>
         <dt class="text-muted">Scope</dt>
-        <dd class="font-semibold text-ink">Browse, product page, cart and checkout</dd>
-        <dd class="text-sm text-muted">{{ engagement.templatesTested }} page templates</dd>
+        <template v-if="scanned">
+          <dd class="font-semibold text-ink">{{ pageCount }} page{{ pageCount === 1 ? '' : 's' }}<template v-if="host"> on {{ host }}</template></dd>
+          <dd class="text-sm text-muted">Chosen on the scan screen</dd>
+        </template>
+        <template v-else>
+          <dd class="font-semibold text-ink">Browse, product page, cart and checkout</dd>
+          <dd class="text-sm text-muted">{{ engagement.templatesTested }} page templates</dd>
+        </template>
       </div>
       <div>
         <dt class="text-muted">Dates</dt>
-        <dd class="font-semibold text-ink">{{ formatDate(engagement.steps[0].start) }} to {{ formatDate(engagement.remediationTarget) }}</dd>
-        <dd class="text-sm text-muted">Retest and handover from {{ formatDate(engagement.steps[3].start) }}</dd>
+        <template v-if="scanned">
+          <dd class="font-semibold text-ink">Scanned {{ formatDate(engagement.steps[0].start) }}</dd>
+          <dd class="text-sm text-muted">Remediation not scheduled yet</dd>
+        </template>
+        <template v-else>
+          <dd class="font-semibold text-ink">{{ formatDate(engagement.steps[0].start) }} to {{ formatDate(engagement.remediationTarget) }}</dd>
+          <dd class="text-sm text-muted">Retest and handover from {{ formatDate(engagement.steps[3].start) }}</dd>
+        </template>
       </div>
       <div>
         <dt class="text-muted">Laws mapped</dt>
-        <dd class="font-semibold text-ink">{{ engagement.laws.join(', ') }}</dd>
+        <dd class="font-semibold text-ink">{{ engagement.laws.length ? engagement.laws.join(', ') : 'None recorded yet' }}</dd>
       </div>
     </dl>
 
@@ -128,9 +165,12 @@ function reset() {
             </p>
             <h3 class="mt-0.5 text-base font-semibold" :class="stepState(i + 1) === 'current' ? 'text-brand-800' : 'text-ink'">{{ step.name }}</h3>
             <p class="mt-1 text-sm text-muted">
-              {{ formatDate(step.start, { year: false }) }}<template v-if="step.end"> to {{ formatDate(step.end, { year: false }) }}</template>
-              <template v-else> onward</template>
-              · {{ step.duration }}
+              <template v-if="step.start">
+                {{ formatDate(step.start, { year: false }) }}<template v-if="step.end"> to {{ formatDate(step.end, { year: false }) }}</template>
+                <template v-else> onward</template>
+                · {{ step.duration }}
+              </template>
+              <template v-else>{{ step.duration }}</template>
             </p>
             <p class="mt-1.5 text-sm text-body">{{ step.detail }}</p>
           </div>
@@ -181,8 +221,24 @@ function reset() {
         </ul>
       </section>
 
+      <!-- Scanned engagements: where manual testing starts -->
+      <section v-if="scanned" aria-labelledby="manual-heading" class="topline p-5 md:p-6">
+        <h2 id="manual-heading" class="text-xl font-semibold">Manual testing comes next</h2>
+        <p class="mt-3 text-body">
+          <span class="block text-4xl font-bold tracking-tight text-brand">{{ reviewCount }}</span>
+          item{{ reviewCount === 1 ? '' : 's' }} axe could not decide on. Each one needs a person to check it.
+        </p>
+        <p class="mt-3 text-body">
+          The {{ barrierCount }} barrier{{ barrierCount === 1 ? '' : 's' }} axe confirmed are a starting point. Keyboard, screen reader and zoom testing usually finds
+          barriers no scanner can see, such as focus order, unclear link text and broken announcements.
+        </p>
+        <p v-if="reviewCount" class="mt-4">
+          <a href="#/issues?status=needs-review" class="font-semibold">See the {{ reviewCount }} item{{ reviewCount === 1 ? '' : 's' }} to review</a>
+        </p>
+      </section>
+
       <!-- What scanners missed -->
-      <section aria-labelledby="scanners-heading" class="topline p-5 md:p-6">
+      <section v-else aria-labelledby="scanners-heading" class="topline p-5 md:p-6">
         <h2 id="scanners-heading" class="text-xl font-semibold">What scanners missed</h2>
         <p class="mt-3 text-body">
           <span class="block text-4xl font-bold tracking-tight text-brand">{{ split.manualOnly }} of {{ split.total }}</span>
@@ -210,7 +266,9 @@ function reset() {
     <div class="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-14">
       <section aria-labelledby="queue-heading">
         <h2 id="queue-heading" class="text-xl font-semibold">Remediation order</h2>
-        <p class="mt-1 text-[0.9375rem] text-muted">As planned in step 2: checkout and login first, then by severity.</p>
+        <p class="mt-1 text-[0.9375rem] text-muted">
+          {{ scanned ? 'Suggested order from the scan: checkout and cart first where they exist, then by severity.' : 'As planned in step 2: checkout and login first, then by severity.' }}
+        </p>
         <ol class="mt-4 divide-y divide-line border-y border-line">
           <li v-for="(issue, n) in queue" :key="issue.id" class="grid grid-cols-[1.75rem_1fr] gap-x-2 py-3">
             <span class="pt-0.5 text-sm font-semibold tabular-nums text-muted" aria-hidden="true">{{ n + 1 }}</span>

@@ -112,6 +112,12 @@ const history = computed(() => [...issue.value.history].reverse())
         <p class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem]">
           <StatusText :severity="issue.severity" />
           <StatusText :status="issue.status" />
+          <span v-if="!issue.sc.length" class="text-ink">
+            Best practice, no WCAG criterion<template v-if="issue.scan?.relatedSc">
+              (related:
+              <a :href="understandingUrl(issue.scan.relatedSc)">{{ issue.scan.relatedSc }} {{ CRITERIA_BY_SC[issue.scan.relatedSc]?.name }}</a>)</template
+            >
+          </span>
           <span v-for="sc in issue.sc" :key="sc">
             <a :href="understandingUrl(sc)" class="inline-flex items-center gap-1">
               {{ sc }} {{ CRITERIA_BY_SC[sc].name }}<span class="text-muted">&nbsp;(Level {{ CRITERIA_BY_SC[sc].level }})</span>
@@ -144,12 +150,29 @@ const history = computed(() => [...issue.value.history].reverse())
             <dd><code class="break-all rounded bg-surface px-1.5 py-0.5 font-mono text-[0.875rem] text-ink">{{ issue.selector }}</code></dd>
             <dt class="text-muted">Found by</dt>
             <dd class="text-ink">{{ issue.foundBy.map((m) => METHOD_LABEL[m]).join(', ') }}</dd>
+            <template v-if="issue.scan">
+              <dt class="text-muted">Elements</dt>
+              <dd class="text-ink">
+                {{ issue.scan.nodeCount }} flagged<template v-if="issue.scan.nodeCount > issue.scan.selectors.length">, first {{ issue.scan.selectors.length }} listed</template>
+                <ul class="mt-1 space-y-0.5">
+                  <li v-for="sel in issue.scan.selectors" :key="sel">
+                    <code class="break-all rounded bg-surface px-1.5 py-0.5 font-mono text-[0.8125rem] text-ink">{{ sel }}</code>
+                  </li>
+                </ul>
+              </dd>
+              <dt class="text-muted">axe rule</dt>
+              <dd class="text-ink">
+                <a :href="issue.scan.helpUrl" class="inline-flex items-center gap-1">{{ issue.scan.ruleId }} <Glyph name="external" :size="12" /><span class="sr-only">(Deque rule page)</span></a>
+              </dd>
+              <dt class="text-muted">Page URL</dt>
+              <dd class="break-all text-ink"><a :href="issue.scan.pageUrl">{{ issue.scan.pageUrl }}</a></dd>
+            </template>
           </dl>
         </section>
 
         <section aria-labelledby="why-heading">
           <h2 id="why-heading" class="text-lg font-semibold">Why it fails</h2>
-          <p class="mt-2 max-w-[68ch]">{{ issue.whyItFails }}</p>
+          <p class="mt-2 max-w-[68ch] [overflow-wrap:anywhere]">{{ issue.whyItFails }}</p>
         </section>
 
         <section aria-labelledby="impact-heading" class="border-l-0">
@@ -159,15 +182,17 @@ const history = computed(() => [...issue.value.history].reverse())
 
         <section aria-labelledby="fix-heading">
           <h2 id="fix-heading" class="text-lg font-semibold">The fix</h2>
-          <p class="mt-1 text-[0.9375rem] text-muted">Before and after, in the client's code.</p>
+          <p class="mt-1 text-[0.9375rem] text-muted">
+            {{ issue.scan ? 'Before is the first flagged element as axe saw it. After is a suggested fix from a template: review it before shipping.' : "Before and after, in the client's code." }}
+          </p>
           <div class="mt-3">
-            <CodeDiff :before="issue.before" :after="issue.after" :lang="issue.lang" :file="issue.template" />
+            <CodeDiff :before="issue.before" :after="issue.after" :lang="issue.lang" :file="issue.scan ? issue.page : issue.template" />
           </div>
         </section>
 
         <section aria-labelledby="notes-heading">
           <h2 id="notes-heading" class="text-lg font-semibold">Remediation notes</h2>
-          <p class="mt-2 max-w-[68ch]">{{ issue.remediation }}</p>
+          <p class="mt-2 max-w-[68ch] [overflow-wrap:anywhere]">{{ issue.remediation }}</p>
         </section>
       </div>
 

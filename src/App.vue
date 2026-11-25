@@ -2,13 +2,13 @@
 import { computed, defineAsyncComponent, nextTick, watch } from 'vue'
 import { route } from './router'
 import { useLedger } from './stores/ledger'
-import { engagement } from './data/engagement'
 import OverviewView from './views/OverviewView.vue'
 import IssuesView from './views/IssuesView.vue'
 const IssueDetailView = defineAsyncComponent(() => import('./views/IssueDetailView.vue'))
 const ReportView = defineAsyncComponent(() => import('./views/ReportView.vue'))
 const StatementView = defineAsyncComponent(() => import('./views/StatementView.vue'))
 const AboutBuildView = defineAsyncComponent(() => import('./views/AboutBuildView.vue'))
+const ScanView = defineAsyncComponent(() => import('./views/ScanView.vue'))
 import NotFoundView from './views/NotFoundView.vue'
 
 const ledger = useLedger()
@@ -25,6 +25,8 @@ const view = computed(() => {
       return ReportView
     case 'statement':
       return StatementView
+    case 'scan':
+      return ScanView
     case 'about':
       return AboutBuildView
     default:
@@ -46,6 +48,23 @@ function isCurrent(name: string) {
 function issuesHref() {
   const qs = new URLSearchParams(ledger.lastIssuesQuery).toString()
   return `#/issues${qs ? `?${qs}` : ''}`
+}
+
+function onSwitch(event: Event) {
+  const id = (event.target as HTMLSelectElement).value
+  if (!ledger.switchTo(id)) return
+  ledger.announce(`Now showing ${ledger.engagement.client}.`)
+  if (window.location.hash === '#/' || window.location.hash === '') focusMain()
+  else window.location.hash = '#/'
+}
+
+function deleteActiveScan() {
+  const name = ledger.engagement.client
+  if (!window.confirm(`Delete the scan of ${name}? It is stored only in this browser, so this cannot be undone.`)) return
+  ledger.deleteScan(ledger.activeId)
+  ledger.announce(`Scan of ${name} deleted. Showing the sample engagement.`)
+  if (window.location.hash === '#/' || window.location.hash === '') focusMain()
+  else window.location.hash = '#/'
 }
 
 function focusMain() {
@@ -73,20 +92,25 @@ watch(
   <a href="#main" class="skip-link" @click.prevent="focusMain">Skip to main content</a>
 
   <header class="border-b border-line bg-white no-print">
-    <div class="wrap flex items-center justify-between gap-x-4 gap-y-2 py-3">
+    <div class="wrap flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
       <div class="flex min-w-0 items-center gap-3">
         <a href="https://peradeo.com" class="text-[1.4rem] font-bold tracking-tight text-brand no-underline hover:text-brand-700">
           Peradeo<span class="sr-only"> (opens peradeo.com)</span>
         </a>
         <span class="h-6 w-px bg-line-strong" aria-hidden="true"></span>
-        <span class="font-semibold text-ink">Barrier Ledger</span>
+        <span class="whitespace-nowrap font-semibold text-ink">Barrier Ledger</span>
       </div>
-      <div class="flex items-center gap-4 text-sm">
-        <p class="hidden text-muted md:block">
-          Engagement: <span class="font-medium text-ink">{{ engagement.client }}</span>
-        </p>
+      <div class="flex items-center gap-2 text-sm">
+        <a href="#/scan" class="btn btn-secondary" :aria-current="route.name === 'scan' ? 'page' : undefined">Scan a site</a>
         <a href="https://peradeo.com/contact" class="btn btn-primary">Contact<span class="sr-only sm:not-sr-only">&nbsp;Peradeo</span></a>
       </div>
+    </div>
+    <div class="wrap flex flex-wrap items-center gap-x-2 gap-y-1 pb-2 text-sm">
+      <label for="engagement-switch" class="text-muted">Engagement</label>
+      <select id="engagement-switch" class="field w-auto min-w-0 max-w-full flex-1 basis-56 py-1.5 sm:max-w-sm sm:flex-none sm:basis-auto" :value="ledger.activeId" @change="onSwitch">
+        <option v-for="o in ledger.engagementOptions" :key="o.id" :value="o.id">{{ o.label }}</option>
+      </select>
+      <button v-if="!ledger.isSample" type="button" class="btn btn-quiet min-h-10 text-sm" @click="deleteActiveScan">Delete scan</button>
     </div>
     <nav aria-label="Engagement" class="wrap">
       <ul class="-mb-px flex flex-wrap gap-x-1">
@@ -111,7 +135,7 @@ watch(
 
   <footer class="border-t border-line bg-surface no-print">
     <div class="wrap flex flex-col gap-2 py-6 text-sm text-muted md:flex-row md:items-center md:justify-between">
-      <p>Concept by Abdullahi Afolabi. Sample data. Not affiliated with Peradeo Technologies Inc.</p>
+      <p>Concept by Abdullahi Afolabi. {{ ledger.isSample ? 'Sample data.' : 'Automated scan results.' }} Not affiliated with Peradeo Technologies Inc.</p>
       <p><a href="#/about-this-build">Built to WCAG 2.2 AA</a></p>
     </div>
   </footer>

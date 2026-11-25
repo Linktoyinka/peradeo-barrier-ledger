@@ -17,11 +17,13 @@ const MODES: { id: Mode; label: string }[] = [
   { id: 'after', label: 'After' },
 ]
 
+/** Scanned issues without a fix template have no After code. */
+const hasAfter = computed(() => props.after.trim() !== '')
 const diff = computed(() => lineDiff(props.before, props.after))
 const stats = computed(() => diffStats(diff.value))
 const lines = computed(() => {
-  if (mode.value === 'diff') return diff.value
-  const src = mode.value === 'before' ? props.before : props.after
+  if (mode.value === 'diff' && hasAfter.value) return diff.value
+  const src = mode.value === 'after' && hasAfter.value ? props.after : props.before
   return src.split('\n').map((text, i) => ({ kind: 'same' as const, text, oldNo: i + 1, newNo: i + 1 }))
 })
 
@@ -43,9 +45,9 @@ async function copyAfter() {
       <p class="text-sm text-body">
         <span class="font-semibold text-ink">{{ LANG_LABEL[lang] }}</span>
         <span class="text-muted"> · {{ file }}</span>
-        <span class="block text-muted sm:inline"><span class="hidden sm:inline"> · </span>{{ stats.added }} lines added, {{ stats.removed }} removed</span>
+        <span v-if="hasAfter" class="block text-muted sm:inline"><span class="hidden sm:inline"> · </span>{{ stats.added }} lines added, {{ stats.removed }} removed</span>
       </p>
-      <div class="flex items-center gap-2">
+      <div v-if="hasAfter" class="flex items-center gap-2">
         <div role="group" aria-label="Code view" class="inline-flex rounded-md border border-line-strong bg-white p-0.5">
           <button
             v-for="m in MODES"
@@ -64,6 +66,9 @@ async function copyAfter() {
         </button>
       </div>
     </div>
+    <p v-if="!hasAfter" class="border-b border-line bg-surface px-3 py-2 text-sm text-body">
+      No automatic fix; see remediation notes. The code below is the flagged element as it is now.
+    </p>
     <pre
       class="m-0 bg-white py-2 font-mono text-[0.8125rem] leading-6"
     ><code class="block"><span

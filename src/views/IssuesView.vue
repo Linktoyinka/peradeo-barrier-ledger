@@ -294,7 +294,13 @@ function onSortSelect(value: string) {
               <p v-for="sc in issue.sc" :key="sc" class="text-ink">
                 <span class="tabular-nums">{{ sc }}</span> {{ CRITERIA_BY_SC[sc].name }}
               </p>
-              <p class="text-sm text-muted">Level {{ [...new Set(issue.sc.map((sc) => CRITERIA_BY_SC[sc].level))].join(', ') }}</p>
+              <template v-if="issue.sc.length">
+                <p class="text-sm text-muted">Level {{ [...new Set(issue.sc.map((sc) => CRITERIA_BY_SC[sc].level))].join(', ') }}</p>
+              </template>
+              <template v-else>
+                <p class="text-ink">Best practice</p>
+                <p class="text-sm text-muted">No WCAG criterion<template v-if="issue.scan?.relatedSc">; related to {{ issue.scan.relatedSc }}</template></p>
+              </template>
             </td>
             <td class="hidden py-3 pr-4 md:table-cell"><StatusText :severity="issue.severity" /></td>
             <td class="hidden whitespace-nowrap py-3 pr-4 md:table-cell">{{ JOURNEY_LABEL[issue.journey] }}</td>

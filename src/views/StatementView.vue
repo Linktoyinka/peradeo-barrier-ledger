@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue'
 import { useLedger } from '../stores/ledger'
-import { engagement } from '../data/engagement'
 import { JURISDICTION_LABEL, generateStatement, statementPlainText, type Jurisdiction, type StatementInput } from '../lib/statement'
 import { usePageTitle } from '../lib/title'
 import Glyph from '../components/Glyph.vue'
@@ -9,16 +8,18 @@ import Glyph from '../components/Glyph.vue'
 usePageTitle(() => 'Accessibility statement')
 
 const ledger = useLedger()
+const engagement = computed(() => ledger.engagement)
+// Sample contact details only for the sample; a scanned site starts blank.
 const input = reactive<StatementInput>({
-  organisation: engagement.client,
+  organisation: engagement.value.client,
   jurisdiction: 'saskatchewan',
-  email: 'access@halcyonlug.example',
-  phone: '1-306-555-0148',
+  email: ledger.isSample ? 'access@halcyonlug.example' : '',
+  phone: ledger.isSample ? '1-306-555-0148' : '',
   responseDays: 5,
-  date: engagement.reportDate,
+  date: engagement.value.reportDate,
 })
 
-const statement = computed(() => generateStatement(input, ledger.issues, engagement))
+const statement = computed(() => generateStatement(input, ledger.issues, engagement.value))
 const JURISDICTIONS = Object.keys(JURISDICTION_LABEL) as Jurisdiction[]
 const JURISDICTION_HINT: Record<Jurisdiction, string> = {
   saskatchewan: 'In force since December 3, 2023. No web standard set yet.',

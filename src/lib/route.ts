@@ -1,4 +1,4 @@
-export type RouteName = 'overview' | 'issues' | 'issue' | 'report' | 'statement' | 'about' | 'not-found'
+export type RouteName = 'overview' | 'issues' | 'issue' | 'report' | 'statement' | 'scan' | 'about' | 'not-found'
 
 export interface Route {
   name: RouteName
@@ -20,6 +20,7 @@ export function parseHash(hash: string): Route {
   if (parts[0] === 'issues') return { name: 'issues', query }
   if (parts[0] === 'report') return { name: 'report', query }
   if (parts[0] === 'statement') return { name: 'statement', query }
+  if (parts[0] === 'scan') return { name: 'scan', query }
   if (parts[0] === 'about-this-build') return { name: 'about', query }
   return { name: 'not-found', query }
 }
