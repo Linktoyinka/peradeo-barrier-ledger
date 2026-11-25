@@ -8,6 +8,7 @@ const props = defineProps<{ status?: Status; severity?: Severity }>()
 
 const COLOR: Record<string, string> = {
   'needs-review': 'text-st-open',
+  'not-a-barrier': 'text-st-wont',
   open: 'text-st-open',
   'in-remediation': 'text-st-progress',
   'fixed-retested': 'text-st-fixed',

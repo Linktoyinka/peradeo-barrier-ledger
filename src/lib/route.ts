@@ -1,4 +1,14 @@
-export type RouteName = 'overview' | 'issues' | 'issue' | 'report' | 'statement' | 'scan' | 'about' | 'not-found'
+export type RouteName =
+  | 'overview'
+  | 'issues'
+  | 'issue'
+  | 'finding-new'
+  | 'finding-edit'
+  | 'report'
+  | 'statement'
+  | 'scan'
+  | 'about'
+  | 'not-found'
 
 export interface Route {
   name: RouteName
@@ -16,6 +26,8 @@ export function parseHash(hash: string): Route {
   })
   const parts = path.split('/').filter(Boolean)
   if (parts.length === 0 || parts[0] === 'overview') return { name: 'overview', query }
+  if (parts[0] === 'issues' && parts[1] === 'new') return { name: 'finding-new', query }
+  if (parts[0] === 'issues' && parts[1] && parts[2] === 'edit') return { name: 'finding-edit', id: decodeURIComponent(parts[1]).toUpperCase(), query }
   if (parts[0] === 'issues' && parts[1]) return { name: 'issue', id: decodeURIComponent(parts[1]).toUpperCase(), query }
   if (parts[0] === 'issues') return { name: 'issues', query }
   if (parts[0] === 'report') return { name: 'report', query }

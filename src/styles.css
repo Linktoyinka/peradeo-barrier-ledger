@@ -177,6 +177,9 @@
     background: var(--color-white);
     color: var(--color-ink);
   }
+  .field[aria-invalid='true'] {
+    border: 2px solid var(--color-sev-blocker);
+  }
   select.field {
     padding-right: 32px;
     appearance: none;

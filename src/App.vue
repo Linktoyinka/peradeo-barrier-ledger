@@ -9,6 +9,7 @@ const ReportView = defineAsyncComponent(() => import('./views/ReportView.vue'))
 const StatementView = defineAsyncComponent(() => import('./views/StatementView.vue'))
 const AboutBuildView = defineAsyncComponent(() => import('./views/AboutBuildView.vue'))
 const ScanView = defineAsyncComponent(() => import('./views/ScanView.vue'))
+const FindingFormView = defineAsyncComponent(() => import('./views/FindingFormView.vue'))
 import NotFoundView from './views/NotFoundView.vue'
 
 const ledger = useLedger()
@@ -27,6 +28,10 @@ const view = computed(() => {
       return StatementView
     case 'scan':
       return ScanView
+    case 'finding-new':
+      return FindingFormView
+    case 'finding-edit':
+      return ledger.byId.get(route.id ?? '')?.manual ? FindingFormView : NotFoundView
     case 'about':
       return AboutBuildView
     default:
@@ -42,7 +47,7 @@ const nav = [
 ] as const
 
 function isCurrent(name: string) {
-  return route.name === name || (name === 'issues' && route.name === 'issue')
+  return route.name === name || (name === 'issues' && (route.name === 'issue' || route.name === 'finding-new' || route.name === 'finding-edit'))
 }
 
 function issuesHref() {

@@ -3,6 +3,7 @@
 export type GlyphName =
   | 'needs-review'
   | 'not-evaluated'
+  | 'not-a-barrier'
   | 'open'
   | 'in-remediation'
   | 'fixed-retested'
@@ -70,7 +71,7 @@ defineProps<{ name: GlyphName; size?: number }>()
       <circle cx="8" cy="8" r="7" fill="currentColor" />
       <path d="M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
     </template>
-    <template v-else-if="name === 'not-applicable'">
+    <template v-else-if="name === 'not-applicable' || name === 'not-a-barrier'">
       <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.8" />
       <path d="M5 8h6" stroke="currentColor" stroke-width="1.8" />
     </template>

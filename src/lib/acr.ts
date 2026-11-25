@@ -1,4 +1,5 @@
 import type { Criterion, Issue, Level } from '../types'
+import { isBarrier } from './meta'
 
 /** 'not-evaluated' is used only for automated-only engagements: no barrier found does not mean the criterion is met. */
 export type Conformance = 'supports' | 'partially-supports' | 'does-not-support' | 'not-applicable' | 'not-evaluated'
@@ -46,7 +47,7 @@ export interface AcrOptions {
  * - Otherwise: Partially supports.
  */
 export function conformanceFor(issues: Issue[], notApplicable: boolean, options: AcrOptions = {}): Conformance {
-  const confirmed = issues.filter((i) => i.status !== 'needs-review')
+  const confirmed = issues.filter(isBarrier)
   const unresolved = confirmed.filter((i) => !isResolved(i))
   if (unresolved.length === 0) {
     if (notApplicable && confirmed.length === 0) return 'not-applicable'
@@ -95,8 +96,9 @@ export function buildAcr(
   const byLevel: Record<Level, Record<Conformance, number>> = { A: empty(), AA: empty() }
 
   const rows = criteria.map((criterion) => {
-    const mapped = issues.filter((i) => i.sc.includes(criterion.sc))
-    const confirmed = mapped.filter((i) => i.status !== 'needs-review')
+    // Dismissed items (not a barrier) are left out entirely.
+    const mapped = issues.filter((i) => i.sc.includes(criterion.sc) && i.status !== 'not-a-barrier')
+    const confirmed = mapped.filter(isBarrier)
     const base = {
       criterion,
       conformance: conformanceFor(mapped, criterion.sc in notApplicable, options),

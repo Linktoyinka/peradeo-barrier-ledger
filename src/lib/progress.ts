@@ -1,5 +1,5 @@
 import type { Issue, Journey, Method, Status } from '../types'
-import { AUTOMATED, JOURNEY_PRIORITY, METHODS, SEVERITY_RANK, journeysIn } from './meta'
+import { AUTOMATED, JOURNEY_PRIORITY, METHODS, SEVERITY_RANK, isBarrier, journeysIn } from './meta'
 
 export type StatusCounts = Record<Status, number>
 
@@ -13,7 +13,7 @@ export interface JourneyProgress {
 }
 
 function emptyCounts(): StatusCounts {
-  return { 'needs-review': 0, open: 0, 'in-remediation': 0, 'fixed-retested': 0, 'wont-fix': 0 }
+  return { 'needs-review': 0, open: 0, 'in-remediation': 0, 'fixed-retested': 0, 'wont-fix': 0, 'not-a-barrier': 0 }
 }
 
 export function countByStatus(issues: Issue[]): StatusCounts {
@@ -36,7 +36,7 @@ export function rollupByJourney(issues: Issue[]): JourneyProgress[] {
       counts,
       total: inJourney.length,
       percentDone: percentDone(counts),
-      blockersOpen: inJourney.filter((i) => i.severity === 'blocker' && i.status !== 'fixed-retested' && i.status !== 'needs-review').length,
+      blockersOpen: inJourney.filter((i) => i.severity === 'blocker' && i.status !== 'fixed-retested' && isBarrier(i)).length,
     }
   })
 }
@@ -50,7 +50,9 @@ export interface ScannerSplit {
 }
 
 /** How many barriers automated tools flagged versus those found only by manual and assistive-technology testing. */
-export function scannerSplit(issues: Issue[]): ScannerSplit {
+export function scannerSplit(all: Issue[]): ScannerSplit {
+  // Items still waiting for review, or dismissed, are not barriers.
+  const issues = all.filter(isBarrier)
   const automated = issues.filter((i) => i.foundBy.some((m) => AUTOMATED.has(m))).length
   const manualOnly = issues.length - automated
   return {

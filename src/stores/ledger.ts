@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
-import type { AssistiveTech, Engagement, Issue, RetestResult, Status } from '../types'
+import type { AssistiveTech, Engagement, Issue, Method, RetestResult, Status } from '../types'
 import { SEED_ISSUES } from '../data/issues'
 import { engagement as SAMPLE_ENGAGEMENT } from '../data/engagement'
 import { applyRetest, applyStatusChange } from '../lib/workflow'
+import { confirmReview, createFinding, dismissReview, updateFinding, type FindingInput } from '../lib/findings'
 import { formatDate } from '../lib/meta'
 import {
   getStorage,
@@ -18,17 +19,27 @@ import {
 } from '../lib/scan/persist'
 
 const STORAGE_KEY = 'barrier-ledger:halcyon:v1'
+/** Manual findings added to the sample engagement. Scans keep theirs inside the saved scan. */
+const SAMPLE_FINDINGS_KEY = 'barrier-ledger:halcyon:findings:v1'
 
 type Saved = Record<string, Pick<Issue, 'status' | 'retests' | 'history'>>
+const SEED_BY_ID = new Map(SEED_ISSUES.map((i) => [i.id, i]))
 
 function loadSampleIssues(storage: StorageLike | null): Issue[] {
   let saved: Saved = {}
+  let findings: Issue[] = []
   try {
     saved = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '{}') as Saved
   } catch {
     saved = {}
   }
-  return SEED_ISSUES.map((seed) => (saved[seed.id] ? { ...seed, ...saved[seed.id] } : seed))
+  try {
+    const raw = JSON.parse(storage?.getItem(SAMPLE_FINDINGS_KEY) ?? '[]') as unknown
+    findings = Array.isArray(raw) ? raw.filter((i: Issue) => i && typeof i.id === 'string' && i.manual) : []
+  } catch {
+    findings = []
+  }
+  return [...SEED_ISSUES.map((seed) => (saved[seed.id] ? { ...seed, ...saved[seed.id] } : seed)), ...findings]
 }
 
 function today(): string {
@@ -65,7 +76,7 @@ export const useLedger = defineStore('ledger', () => {
   const lastIssuesOrder = ref<string[]>([])
 
   const byId = computed(() => new Map(issues.value.map((i) => [i.id, i])))
-  const changedCount = computed(() => (isSample.value ? issues.value.filter((i, idx) => i !== SEED_ISSUES[idx]).length : 0))
+  const changedCount = computed(() => (isSample.value ? issues.value.filter((i) => i !== SEED_BY_ID.get(i.id)).length : 0))
 
   const engagementOptions = computed<EngagementOption[]>(() => [
     { id: SAMPLE_ID, label: `${SAMPLE_ENGAGEMENT.client} (sample)`, isSample: true },
@@ -94,11 +105,16 @@ export const useLedger = defineStore('ledger', () => {
       return
     }
     const saved: Saved = {}
-    issues.value.forEach((issue, idx) => {
-      if (issue !== SEED_ISSUES[idx]) saved[issue.id] = { status: issue.status, retests: issue.retests, history: issue.history }
-    })
+    const findings: Issue[] = []
+    for (const issue of issues.value) {
+      const seed = SEED_BY_ID.get(issue.id)
+      if (!seed) findings.push(issue)
+      else if (issue !== seed) saved[issue.id] = { status: issue.status, retests: issue.retests, history: issue.history }
+    }
     try {
       storage?.setItem(STORAGE_KEY, JSON.stringify(saved))
+      if (findings.length) storage?.setItem(SAMPLE_FINDINGS_KEY, JSON.stringify(findings))
+      else storage?.removeItem(SAMPLE_FINDINGS_KEY)
     } catch {
       // Storage can be unavailable (private mode); the session still works in memory.
     }
@@ -164,12 +180,56 @@ export const useLedger = defineStore('ledger', () => {
     return next
   }
 
-  /** Resets the sample engagement to its seed data. */
+  // ── Manual findings and review of automated items ──
+
+  /** Adds a hand-logged finding to the active engagement and returns it. */
+  function addFinding(input: FindingInput): Issue {
+    const issue = createFinding(input, issues.value, today())
+    issues.value = [...issues.value, issue]
+    persist()
+    return issue
+  }
+
+  function editFinding(id: string, input: FindingInput): Issue | undefined {
+    const issue = byId.value.get(id)
+    if (!issue?.manual) return undefined
+    const next = updateFinding(issue, input, today())
+    replace(next)
+    return next
+  }
+
+  /** Only hand-logged findings can be deleted; scanned issues can only change status. */
+  function deleteFinding(id: string): boolean {
+    const issue = byId.value.get(id)
+    if (!issue?.manual) return false
+    issues.value = issues.value.filter((i) => i.id !== id)
+    persist()
+    return true
+  }
+
+  function confirmItem(id: string, method: Method, note: string): Issue | undefined {
+    const issue = byId.value.get(id)
+    if (!issue || issue.status !== 'needs-review') return undefined
+    const next = confirmReview(issue, method, note, today())
+    replace(next)
+    return next
+  }
+
+  function dismissItem(id: string, note: string): Issue | undefined {
+    const issue = byId.value.get(id)
+    if (!issue || issue.status !== 'needs-review' || !note.trim()) return undefined
+    const next = dismissReview(issue, note, today())
+    replace(next)
+    return next
+  }
+
+  /** Resets the sample engagement to its seed data, removing findings added by hand. */
   function reset() {
     if (!isSample.value) return
     issues.value = [...SEED_ISSUES]
     try {
       storage?.removeItem(STORAGE_KEY)
+      storage?.removeItem(SAMPLE_FINDINGS_KEY)
     } catch {
       // ignore
     }
@@ -195,5 +255,10 @@ export const useLedger = defineStore('ledger', () => {
     switchTo,
     addScan,
     deleteScan,
+    addFinding,
+    editFinding,
+    deleteFinding,
+    confirmItem,
+    dismissItem,
   }
 })

@@ -3,9 +3,9 @@ import { computed, reactive, ref, watch } from 'vue'
 import { route } from '../router'
 import { useLedger } from '../stores/ledger'
 import { CRITERIA_BY_SC, understandingUrl } from '../data/wcag'
-import { ATS, AT_LABEL, JOURNEY_LABEL, METHOD_LABEL, RETEST_LABEL, STATUSES, STATUS_LABEL, formatDate } from '../lib/meta'
+import { ATS, AT_LABEL, JOURNEY_LABEL, MANUAL_METHODS, METHOD_LABEL, RETEST_LABEL, REVIEW_STATUSES, STATUSES, STATUS_LABEL, formatDate } from '../lib/meta'
 import { usePageTitle } from '../lib/title'
-import type { AssistiveTech, RetestResult, Status } from '../types'
+import type { AssistiveTech, Method, RetestResult, Status } from '../types'
 import CodeDiff from '../components/CodeDiff.vue'
 import Glyph from '../components/Glyph.vue'
 import StatusText from '../components/StatusText.vue'
@@ -25,7 +25,7 @@ const nextId = computed(() => (position.value >= 0 && position.value < order.val
 
 // ── Status form ──
 // "Needs manual review" only makes sense for automated results, so hand-logged issues do not offer it.
-const statusOptions = computed(() => STATUSES.filter((s) => s !== 'needs-review' || issue.value.scan))
+const statusOptions = computed(() => STATUSES.filter((s) => !REVIEW_STATUSES.has(s) || issue.value.scan))
 const newStatus = ref<Status>(issue.value.status)
 const note = ref('')
 const statusError = ref('')
@@ -93,6 +93,50 @@ const RESULT_GLYPH: Record<RetestResult, 'supports' | 'does-not-support' | 'open
   na: 'not-applicable',
 }
 const history = computed(() => [...issue.value.history].reverse())
+
+// ── Manual review of a needs-review item ──
+const reviewMethod = ref<Method>('keyboard')
+const reviewNote = ref('')
+const reviewError = ref('')
+
+function focusReview() {
+  const h = document.getElementById('review-heading')
+  h?.scrollIntoView()
+  h?.focus()
+}
+
+function confirmBarrier() {
+  reviewError.value = ''
+  const next = ledger.confirmItem(issue.value.id, reviewMethod.value, reviewNote.value)
+  if (!next) return
+  reviewNote.value = ''
+  ledger.announce(`${next.id} confirmed as a barrier with ${METHOD_LABEL[reviewMethod.value]}. Progress, the report and the statement are updated.`)
+  document.getElementById('status-heading')?.focus()
+}
+
+function notABarrier() {
+  reviewError.value = ''
+  if (!reviewNote.value.trim()) {
+    reviewError.value = 'Add a note saying how you checked it and why it passes. It stays in the status history.'
+    document.getElementById('review-note')?.focus()
+    return
+  }
+  const next = ledger.dismissItem(issue.value.id, reviewNote.value)
+  if (!next) return
+  reviewNote.value = ''
+  ledger.announce(`${next.id} marked as not a barrier. It no longer counts in the report.`)
+  document.getElementById('status-heading')?.focus()
+}
+
+// ── Manual findings: delete ──
+function deleteFinding() {
+  const id = issue.value.id
+  if (!window.confirm(`Delete finding ${id}, "${issue.value.title}"? This cannot be undone.`)) return
+  if (ledger.deleteFinding(id)) {
+    ledger.announce(`Finding ${id} deleted.`)
+    window.location.hash = '#/issues'
+  }
+}
 </script>
 
 <template>
@@ -107,8 +151,11 @@ const history = computed(() => [...issue.value.history].reverse())
 
     <div class="mt-4 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
       <div class="max-w-3xl">
-        <p class="font-medium text-muted">{{ issue.id }} · {{ JOURNEY_LABEL[issue.journey] }}</p>
+        <p class="font-medium text-muted">{{ issue.id }} · {{ JOURNEY_LABEL[issue.journey] }}<template v-if="issue.manual"> · Manual finding</template></p>
         <h1 tabindex="-1" class="mt-1 text-2xl font-bold tracking-tight text-brand md:text-[2rem]">{{ issue.title }}</h1>
+        <p v-if="issue.status === 'needs-review'" class="mt-2 lg:hidden">
+          <a href="#review-heading" class="font-semibold" @click.prevent="focusReview">Go to manual review</a>
+        </p>
         <p class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem]">
           <StatusText :severity="issue.severity" />
           <StatusText :status="issue.status" />
@@ -127,6 +174,11 @@ const history = computed(() => [...issue.value.history].reverse())
           </span>
         </p>
       </div>
+      <div class="flex shrink-0 flex-wrap gap-2">
+      <template v-if="issue.manual">
+        <a :href="`#/issues/${issue.id}/edit`" class="btn btn-secondary">Edit finding</a>
+        <button type="button" class="btn btn-quiet text-sev-blocker" @click="deleteFinding">Delete finding</button>
+      </template>
       <nav aria-label="Previous and next issue" class="flex shrink-0 gap-2">
         <a v-if="prevId" :href="`#/issues/${prevId}`" class="btn btn-secondary">
           <Glyph name="chevron-left" :size="14" /> Previous<span class="sr-only">: {{ prevId }}</span>
@@ -135,6 +187,7 @@ const history = computed(() => [...issue.value.history].reverse())
           Next<span class="sr-only">: {{ nextId }}</span> <Glyph name="chevron-right" :size="14" />
         </a>
       </nav>
+      </div>
     </div>
 
     <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:gap-12">
@@ -186,7 +239,8 @@ const history = computed(() => [...issue.value.history].reverse())
             {{ issue.scan ? 'Before is the first flagged element as axe saw it. After is a suggested fix from a template: review it before shipping.' : "Before and after, in the client's code." }}
           </p>
           <div class="mt-3">
-            <CodeDiff :before="issue.before" :after="issue.after" :lang="issue.lang" :file="issue.scan ? issue.page : issue.template" />
+            <CodeDiff v-if="issue.before || issue.after" :before="issue.before" :after="issue.after" :lang="issue.lang" :file="issue.scan ? issue.page : issue.template" />
+            <p v-else class="rounded-lg border border-line-strong bg-surface px-3 py-2 text-[0.9375rem] text-body">No code recorded for this finding; see remediation notes.</p>
           </div>
         </section>
 
@@ -197,8 +251,39 @@ const history = computed(() => [...issue.value.history].reverse())
       </div>
 
       <aside class="min-w-0 space-y-8" aria-label="Status and retest">
+        <section v-if="issue.status === 'needs-review'" aria-labelledby="review-heading" class="topline p-5">
+          <h2 id="review-heading" tabindex="-1" class="text-lg font-semibold">Manual review</h2>
+          <p class="mt-2 text-[0.9375rem] text-body">axe could not decide on this. Check it by hand, then record the result.</p>
+          <form class="mt-4 space-y-3" novalidate @submit.prevent="confirmBarrier">
+            <div>
+              <label for="review-method" class="label">Checked with</label>
+              <select id="review-method" v-model="reviewMethod" class="field">
+                <option v-for="m in MANUAL_METHODS" :key="m" :value="m">{{ METHOD_LABEL[m] }}</option>
+              </select>
+            </div>
+            <div>
+              <label for="review-note" class="label">Tester note <span class="font-normal text-muted">(required for not a barrier)</span></label>
+              <textarea
+                id="review-note"
+                v-model="reviewNote"
+                rows="3"
+                class="field"
+                :aria-invalid="reviewError ? 'true' : undefined"
+                :aria-describedby="reviewError ? 'review-error' : undefined"
+              ></textarea>
+              <p v-if="reviewError" id="review-error" class="mt-1 flex items-start gap-1.5 text-sm font-medium text-sev-blocker">
+                <Glyph name="does-not-support" :size="14" class="mt-0.5" /> {{ reviewError }}
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="submit" class="btn btn-primary">Confirm as barrier</button>
+              <button type="button" class="btn btn-secondary" @click="notABarrier">Not a barrier</button>
+            </div>
+          </form>
+        </section>
+
         <section aria-labelledby="status-heading" class="topline p-5">
-          <h2 id="status-heading" class="text-lg font-semibold">Status</h2>
+          <h2 id="status-heading" tabindex="-1" class="text-lg font-semibold">Status</h2>
           <p class="mt-2 text-[0.9375rem]">Currently <StatusText :status="issue.status" class="font-semibold" /></p>
           <form class="mt-4 space-y-3" novalidate @submit.prevent="submitStatus">
             <div>

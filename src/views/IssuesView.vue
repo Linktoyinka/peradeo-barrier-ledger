@@ -13,7 +13,8 @@ import {
   type IssueFilters,
   type SortKey,
 } from '../lib/filters'
-import { JOURNEY_LABEL, METHODS, METHOD_LABEL, SEVERITIES, SEVERITY_LABEL, STATUSES, STATUS_LABEL, journeysIn } from '../lib/meta'
+import { JOURNEY_LABEL, METHODS, METHOD_LABEL, REVIEW_STATUSES, SAMPLE_METHODS, SEVERITIES, SEVERITY_LABEL, STATUSES, STATUS_LABEL, journeysIn } from '../lib/meta'
+import { countCaption } from '../lib/findings'
 import { usePageTitle } from '../lib/title'
 import Glyph from '../components/Glyph.vue'
 import StatusText from '../components/StatusText.vue'
@@ -28,8 +29,8 @@ const active = computed(() => activeFilterCount(filters.value))
 
 // Scan-only values (Other pages, needs review) appear only when some issue uses them.
 const journeyOptions = computed(() => journeysIn(ledger.issues))
-const statusOptions = computed(() => STATUSES.filter((s) => s !== 'needs-review' || ledger.issues.some((i) => i.status === s)))
-const methodOptions = computed(() => METHODS.filter((m) => m !== 'axe-review' || ledger.issues.some((i) => i.foundBy.includes(m))))
+const statusOptions = computed(() => STATUSES.filter((s) => !REVIEW_STATUSES.has(s) || ledger.issues.some((i) => i.status === s)))
+const methodOptions = computed(() => METHODS.filter((m) => SAMPLE_METHODS.has(m) || ledger.issues.some((i) => i.foundBy.includes(m))))
 
 const scOptions = computed(() =>
   [...new Set(ledger.issues.flatMap((i) => i.sc))].sort(compareSc).map((sc) => ({ sc, name: CRITERIA_BY_SC[sc].name })),
@@ -159,7 +160,10 @@ function onSortSelect(value: string) {
         <h1 tabindex="-1" class="text-3xl font-bold tracking-tight text-brand">Issues</h1>
         <p class="mt-1 text-body">Every barrier from the audit, mapped to a WCAG 2.2 success criterion.</p>
       </div>
-      <a href="#/report" class="btn btn-secondary">View conformance report</a>
+      <div class="flex flex-wrap gap-2">
+        <a href="#/issues/new" class="btn btn-primary">Add a finding</a>
+        <a href="#/report" class="btn btn-secondary">View conformance report</a>
+      </div>
     </div>
 
     <form class="mt-6 rounded-xl bg-surface p-4 md:p-5" aria-labelledby="filters-heading" @submit.prevent>
@@ -249,7 +253,7 @@ function onSortSelect(value: string) {
     >
       <table class="w-full md:min-w-[820px] border-collapse text-left text-[0.9375rem]">
         <caption id="issues-caption" class="pb-3 text-left text-body">
-          <span class="font-semibold text-ink">{{ results.length }} of {{ ledger.issues.length }} barriers</span>,
+          <span class="font-semibold text-ink">{{ countCaption(results, ledger.issues) }}</span>,
           {{ sortDescription }}
         </caption>
         <thead>
@@ -283,7 +287,7 @@ function onSortSelect(value: string) {
           <tr v-for="issue in results" :key="issue.id" class="border-b border-line align-top hover:bg-surface">
             <td class="py-3 pr-4">
               <a :href="`#/issues/${issue.id}`" class="font-medium">{{ issue.title }}</a>
-              <p class="mt-0.5 break-words text-sm text-muted">{{ issue.id }} · {{ issue.page }}</p>
+              <p class="mt-0.5 break-words text-sm text-muted">{{ issue.id }} · {{ issue.page }}<template v-if="issue.manual"> · Manual</template></p>
               <p class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-sm md:hidden">
                 <StatusText :severity="issue.severity" />
                 <StatusText :status="issue.status" />

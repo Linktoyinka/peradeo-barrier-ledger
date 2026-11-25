@@ -3,7 +3,8 @@ import { computed } from 'vue'
 import { useLedger } from '../stores/ledger'
 import { CRITERIA_BY_SC } from '../data/wcag'
 import { remediationQueue, rollupByJourney, scannerSplit } from '../lib/progress'
-import { JOURNEY_LABEL, METHOD_LABEL, STATUSES, STATUS_LABEL, formatDate } from '../lib/meta'
+import { JOURNEY_LABEL, METHOD_LABEL, STATUSES, STATUS_LABEL, formatDate, isBarrier } from '../lib/meta'
+import { findingSplit } from '../lib/findings'
 import { usePageTitle } from '../lib/title'
 import Glyph from '../components/Glyph.vue'
 import StatusText from '../components/StatusText.vue'
@@ -23,13 +24,14 @@ const host = computed(() => {
   }
 })
 const reviewCount = computed(() => ledger.issues.filter((i) => i.status === 'needs-review').length)
-const barrierCount = computed(() => ledger.issues.length - reviewCount.value)
+const barrierCount = computed(() => ledger.issues.filter(isBarrier).length)
+const found = computed(() => findingSplit(ledger.issues))
 // Scanned sites that are not stores only use some journeys; hide the empty ones.
 const rollup = computed(() => rollupByJourney(ledger.issues).filter((r) => !scanned.value || r.total > 0))
 const split = computed(() => scannerSplit(ledger.issues))
 const queue = computed(() => remediationQueue(ledger.issues).slice(0, 6))
 const totals = computed(() => {
-  const t: Record<Status, number> = { 'needs-review': 0, open: 0, 'in-remediation': 0, 'fixed-retested': 0, 'wont-fix': 0 }
+  const t: Record<Status, number> = { 'needs-review': 0, 'not-a-barrier': 0, open: 0, 'in-remediation': 0, 'fixed-retested': 0, 'wont-fix': 0 }
   for (const r of rollup.value) for (const s of STATUSES) t[s] += r.counts[s]
   return t
 })
@@ -45,13 +47,14 @@ const recent = computed(() =>
 
 const BAR: Record<Status, string> = {
   'needs-review': 'bg-st-wont',
+  'not-a-barrier': 'bg-line-strong',
   'fixed-retested': 'bg-st-fixed',
   'in-remediation': 'bg-bar-progress',
   open: 'bg-st-open',
   'wont-fix': 'hatch',
 }
 const BAR_ORDER = computed<Status[]>(() =>
-  scanned.value ? ['fixed-retested', 'in-remediation', 'open', 'wont-fix', 'needs-review'] : ['fixed-retested', 'in-remediation', 'open', 'wont-fix'],
+  scanned.value ? ['fixed-retested', 'in-remediation', 'open', 'wont-fix', 'needs-review', 'not-a-barrier'] : ['fixed-retested', 'in-remediation', 'open', 'wont-fix'],
 )
 
 function stepState(n: number): 'done' | 'current' | 'upcoming' {
@@ -224,17 +227,27 @@ function reset() {
       <!-- Scanned engagements: where manual testing starts -->
       <section v-if="scanned" aria-labelledby="manual-heading" class="topline p-5 md:p-6">
         <h2 id="manual-heading" class="text-xl font-semibold">Manual testing comes next</h2>
-        <p class="mt-3 text-body">
-          <span class="block text-4xl font-bold tracking-tight text-brand">{{ reviewCount }}</span>
-          item{{ reviewCount === 1 ? '' : 's' }} axe could not decide on. Each one needs a person to check it.
+        <dl class="mt-3 grid grid-cols-2 gap-3 border-b border-line pb-4">
+          <div>
+            <dt class="text-sm text-muted">Found by automated scan</dt>
+            <dd class="text-3xl font-bold tracking-tight text-brand-700">{{ found.automated }}</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-muted">Found by manual testing</dt>
+            <dd class="text-3xl font-bold tracking-tight text-brand">{{ found.manual }}</dd>
+          </div>
+        </dl>
+        <p class="mt-4 text-body">
+          <strong class="text-ink">{{ reviewCount }} item{{ reviewCount === 1 ? '' : 's' }}</strong> axe could not decide on. Each one needs a person to check it.
         </p>
         <p class="mt-3 text-body">
           The {{ barrierCount }} barrier{{ barrierCount === 1 ? '' : 's' }} axe confirmed are a starting point. Keyboard, screen reader and zoom testing usually finds
           barriers no scanner can see, such as focus order, unclear link text and broken announcements.
         </p>
-        <p v-if="reviewCount" class="mt-4">
-          <a href="#/issues?status=needs-review" class="font-semibold">See the {{ reviewCount }} item{{ reviewCount === 1 ? '' : 's' }} to review</a>
-        </p>
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <a href="#/issues/new" class="btn btn-primary">Add a finding</a>
+          <a v-if="reviewCount" href="#/issues?status=needs-review" class="font-semibold">See the {{ reviewCount }} item{{ reviewCount === 1 ? '' : 's' }} to review</a>
+        </div>
       </section>
 
       <!-- What scanners missed -->

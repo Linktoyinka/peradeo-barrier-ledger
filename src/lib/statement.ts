@@ -1,5 +1,5 @@
 import type { Engagement, Issue, Journey } from '../types'
-import { JOURNEY_LABEL, formatDateLong, journeysIn } from './meta'
+import { JOURNEY_LABEL, formatDateLong, isBarrier, journeysIn } from './meta'
 
 export type Jurisdiction = 'saskatchewan' | 'canada' | 'aoda'
 
@@ -40,7 +40,7 @@ const JURISDICTION_TEXT: Record<Jurisdiction, (org: string) => string> = {
 
 export function knownLimitations(issues: Issue[]): { group: string; items: string[] }[] {
   // Needs-review results are unconfirmed, so they are not published as limitations.
-  const unresolved = issues.filter((i) => i.status !== 'fixed-retested' && i.status !== 'needs-review')
+  const unresolved = issues.filter((i) => i.status !== 'fixed-retested' && isBarrier(i))
   const byJourney = (j: Journey) => unresolved.filter((i) => i.journey === j)
   return journeysIn(issues).map((j) => ({
     group: JOURNEY_LABEL[j],

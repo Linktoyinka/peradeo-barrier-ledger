@@ -2,8 +2,11 @@ export type Level = 'A' | 'AA'
 export type Severity = 'blocker' | 'serious' | 'moderate' | 'minor'
 /** 'other' is for pages outside a shopping journey; the sample store engagement does not use it. */
 export type Journey = 'browse' | 'product' | 'cart' | 'checkout' | 'other'
-/** 'needs-review' is an automated result a person still has to confirm; it is not a confirmed barrier. */
-export type Status = 'needs-review' | 'open' | 'in-remediation' | 'fixed-retested' | 'wont-fix'
+/**
+ * 'needs-review' is an automated result a person still has to confirm; it is not a confirmed barrier.
+ * 'not-a-barrier' is a needs-review result a person checked and dismissed; it never counts.
+ */
+export type Status = 'needs-review' | 'open' | 'in-remediation' | 'fixed-retested' | 'wont-fix' | 'not-a-barrier'
 export type Method =
   | 'axe'
   /** axe could not decide; listed under "needs review" in its results. */
@@ -16,6 +19,9 @@ export type Method =
   | 'talkback'
   | 'zoom'
   | 'inspection'
+  | 'jaws'
+  | 'narrator'
+  | 'user-report'
 export type AssistiveTech = 'nvda-firefox' | 'voiceover-safari' | 'keyboard'
 export type RetestResult = 'pass' | 'fail' | 'not-run' | 'na'
 export type CodeLang = 'html' | 'css' | 'php' | 'js'
@@ -88,6 +94,8 @@ export interface Issue {
   retests: Record<AssistiveTech, Retest>
   history: HistoryEntry[]
   scan?: ScanOrigin
+  /** Set on findings a person logged by hand (the "Add a finding" form). Only these can be edited or deleted. */
+  manual?: { createdAt: string }
 }
 
 export interface Step {

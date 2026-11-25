@@ -9,15 +9,23 @@ export const SEVERITY_LABEL: Record<Severity, string> = {
 }
 export const SEVERITY_RANK: Record<Severity, number> = { blocker: 4, serious: 3, moderate: 2, minor: 1 }
 
-export const STATUSES: Status[] = ['needs-review', 'open', 'in-remediation', 'fixed-retested', 'wont-fix']
+export const STATUSES: Status[] = ['needs-review', 'open', 'in-remediation', 'fixed-retested', 'wont-fix', 'not-a-barrier']
 export const STATUS_LABEL: Record<Status, string> = {
   'needs-review': 'Needs manual review',
   open: 'Open',
   'in-remediation': 'In remediation',
   'fixed-retested': 'Fixed and retested',
   'wont-fix': "Won't fix",
+  'not-a-barrier': 'Not a barrier',
 }
-export const STATUS_RANK: Record<Status, number> = { 'needs-review': 0, open: 1, 'in-remediation': 2, 'fixed-retested': 3, 'wont-fix': 4 }
+export const STATUS_RANK: Record<Status, number> = { 'needs-review': 0, open: 1, 'in-remediation': 2, 'fixed-retested': 3, 'wont-fix': 4, 'not-a-barrier': 5 }
+/** Statuses that exist only for automated results; hand-logged issues never use them. */
+export const REVIEW_STATUSES: ReadonlySet<Status> = new Set<Status>(['needs-review', 'not-a-barrier'])
+
+/** A confirmed barrier: not waiting for review and not dismissed. */
+export function isBarrier(issue: { status: Status }): boolean {
+  return !REVIEW_STATUSES.has(issue.status)
+}
 
 /** The shopping funnel. Always shown, even when a journey has no issues. */
 export const STORE_JOURNEYS: Journey[] = ['browse', 'product', 'cart', 'checkout']
@@ -39,7 +47,25 @@ export function journeysIn(issues: { journey: Journey }[]): Journey[] {
   return issues.some((i) => i.journey === 'other') ? JOURNEYS : STORE_JOURNEYS
 }
 
-export const METHODS: Method[] = ['axe', 'axe-review', 'wave', 'lighthouse', 'keyboard', 'nvda', 'voiceover', 'talkback', 'zoom', 'inspection']
+export const METHODS: Method[] = [
+  'axe',
+  'axe-review',
+  'wave',
+  'lighthouse',
+  'keyboard',
+  'nvda',
+  'voiceover',
+  'talkback',
+  'jaws',
+  'narrator',
+  'zoom',
+  'inspection',
+  'user-report',
+]
+/** Methods the sample uses; the others only appear in filters once an issue uses them. */
+export const SAMPLE_METHODS: ReadonlySet<Method> = new Set<Method>(['axe', 'wave', 'lighthouse', 'keyboard', 'nvda', 'voiceover', 'talkback', 'zoom', 'inspection'])
+/** Ways a person can find or confirm a barrier on the "Add a finding" form. */
+export const MANUAL_METHODS: Method[] = ['keyboard', 'nvda', 'voiceover', 'talkback', 'jaws', 'narrator', 'inspection', 'user-report']
 export const METHOD_LABEL: Record<Method, string> = {
   axe: 'axe',
   'axe-review': 'axe (needs review)',
@@ -50,7 +76,10 @@ export const METHOD_LABEL: Record<Method, string> = {
   voiceover: 'VoiceOver',
   talkback: 'TalkBack',
   zoom: 'Zoom and reflow',
-  inspection: 'Manual inspection',
+  inspection: 'Manual review',
+  jaws: 'JAWS',
+  narrator: 'Narrator',
+  'user-report': 'User report',
 }
 export const AUTOMATED: ReadonlySet<Method> = new Set<Method>(['axe', 'axe-review', 'wave', 'lighthouse'])
 

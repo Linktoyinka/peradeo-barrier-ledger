@@ -341,8 +341,9 @@ describe('scanned engagement, ACR, statement and progress', () => {
     expect(rollup.map((r) => r.journey)).toEqual(['browse', 'product', 'cart', 'checkout', 'other'])
     expect(rollup.find((r) => r.journey === 'other')!.total).toBe(issues.length)
     const split = scannerSplit(issues)
-    expect(split.automated).toBe(issues.length)
-    expect(split.byMethod.map((m) => m.method)).toEqual(['axe', 'axe-review'])
+    // Needs-review items are not barriers yet, so the split counts only confirmed ones.
+    expect(split.automated).toBe(issues.filter((i) => i.status !== 'needs-review').length)
+    expect(split.byMethod.map((m) => m.method)).toEqual(['axe'])
     expect(remediationQueue(issues)[0].severity).toBe('blocker')
     expect(sortIssues(issues, 'sc', 'asc').at(-1)!.sc).toEqual([]) // best practice sorts last
     expect(filterIssues(issues, { ...DEFAULT_FILTERS, status: 'needs-review' })).toHaveLength(3)
