@@ -1,0 +1,502 @@
+{
+  "url": "https://www.w3.org/WAI/demos/bad/before/tickets.html",
+  "finalUrl": "https://www.w3.org/WAI/demos/bad/before/tickets.html",
+  "title": "Welcome to CityLights! [Inaccessible Tickets Page]",
+  "scannedAt": "2026-11-25T15:09:01.760Z",
+  "axeVersion": "4.14.1",
+  "violations": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "nodeCount": 8,
+      "nodes": [
+        {
+          "target": "table[width=\"250px\"] > tbody > tr[bgcolor=\"#A9B8BF\"] > td:nth-child(1) > b > font[color=\"41545D\"]",
+          "html": "<font color=\"41545D\">Les Garçons</font>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.88 (foreground color: #41545d, background color: #a9b8bf, font size: 11.3pt (15px), font weight: bold). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "target": "table[width=\"250px\"] > tbody > tr[bgcolor=\"#A9B8BF\"] > td:nth-child(2) > b > font[color=\"41545D\"]",
+          "html": "<font color=\"41545D\">The Obelisks</font>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.88 (foreground color: #41545d, background color: #a9b8bf, font size: 11.3pt (15px), font weight: bold). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "target": ".prices > tbody > tr[bgcolor=\"#A9B8BF\"]:nth-child(1) > td:nth-child(1) > b > font[color=\"41545D\"]",
+          "html": "<font color=\"41545D\">ADULT</font>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.88 (foreground color: #41545d, background color: #a9b8bf, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "target": ".prices > tbody > tr[bgcolor=\"#A9B8BF\"]:nth-child(1) > td:nth-child(2) > b > font[color=\"41545D\"]",
+          "html": "<font color=\"41545D\">FS</font>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.88 (foreground color: #41545d, background color: #a9b8bf, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "target": "td:nth-child(3) > b > font[color=\"41545D\"]",
+          "html": "<font color=\"41545D\">RS</font>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.88 (foreground color: #41545d, background color: #a9b8bf, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "target": "td:nth-child(4) > b > font[color=\"41545D\"]",
+          "html": "<font color=\"41545D\">DC</font>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.88 (foreground color: #41545d, background color: #a9b8bf, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "target": "td:nth-child(5) > b > font[color=\"41545D\"]",
+          "html": "<font color=\"41545D\">ST</font>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.88 (foreground color: #41545d, background color: #a9b8bf, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+        },
+        {
+          "target": "tr[bgcolor=\"#A9B8BF\"]:nth-child(7) > td[colspan=\"5\"] > b > font[color=\"41545D\"]",
+          "html": "<font color=\"41545D\">Group (5 or more)</font>",
+          "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.88 (foreground color: #41545d, background color: #a9b8bf, font size: 9.0pt (12px), font weight: bold). Expected contrast ratio of 4.5:1"
+        }
+      ]
+    },
+    {
+      "id": "empty-table-header",
+      "impact": "minor",
+      "tags": [
+        "cat.name-role-value",
+        "best-practice"
+      ],
+      "help": "Table header text should not be empty",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/empty-table-header?application=axeAPI",
+      "description": "Ensure table headers have discernible text",
+      "nodeCount": 1,
+      "nodes": [
+        {
+          "target": "th",
+          "html": "<th style=\"padding-bottom:10px;\"><img src=\"./img/headline_ticket_prices.gif\" border=\"0\"></th>",
+          "failureSummary": "Fix any of the following:\n  Element does not have text that is visible to screen readers\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        }
+      ]
+    },
+    {
+      "id": "html-has-lang",
+      "impact": "serious",
+      "tags": [
+        "cat.language",
+        "wcag2a",
+        "wcag311",
+        "TTv5",
+        "TT11.a",
+        "EN-301-549",
+        "EN-9.3.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-8.3.1"
+      ],
+      "help": "<html> element must have a lang attribute",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/html-has-lang?application=axeAPI",
+      "description": "Ensure every HTML document has a lang attribute",
+      "nodeCount": 1,
+      "nodes": [
+        {
+          "target": "html",
+          "html": "<html>",
+          "failureSummary": "Fix any of the following:\n  The <html> element does not have a lang attribute"
+        }
+      ]
+    },
+    {
+      "id": "image-alt",
+      "impact": "critical",
+      "tags": [
+        "cat.text-alternatives",
+        "wcag2a",
+        "wcag111",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT7.a",
+        "TT7.b",
+        "EN-301-549",
+        "EN-9.1.1.1",
+        "ACT",
+        "RGAAv4",
+        "RGAA-1.1.1"
+      ],
+      "help": "Images must have alternative text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/image-alt?application=axeAPI",
+      "description": "Ensure <img> elements have alternative text or a role of none or presentation",
+      "nodeCount": 26,
+      "nodes": [
+        {
+          "target": "img[src$=\"border_left_top.gif\"]",
+          "html": "<img src=\"./img/border_left_top.gif\" width=\"10px\" height=\"10px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"border_top.gif\"]",
+          "html": "<img src=\"./img/border_top.gif\" height=\"10px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"border_right_top.gif\"]",
+          "html": "<img src=\"./img/border_right_top.gif\" width=\"10px\" height=\"10px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"border_left.gif\"]",
+          "html": "<img src=\"./img/border_left.gif\" width=\"10px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"top_logo_next_end.gif\"]",
+          "html": "<img src=\"./img/top_logo_next_end.gif\" width=\"24px\" height=\"86px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"top_weather.gif\"]",
+          "html": "<img src=\"./img/top_weather.gif\" width=\"128px\" height=\"86px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"top_logo_next_start.gif\"]",
+          "html": "<img src=\"./img/top_logo_next_start.gif\" width=\"22px\" height=\"86px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"mark.gif\"]",
+          "html": "<img src=\"./img/mark.gif\" width=\"158px\" height=\"7px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "td[background=\"./img/marker2_w.gif\"][colspan=\"5\"][width=\"780px\"] > img[src$=\"marker2_w.gif\"][width=\"78px\"][height=\"1px\"]",
+          "html": "<img src=\".img/marker2_w.gif\" width=\"78px\" height=\"1px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "td[width=\"155px\"][background=\"./img/marker2_w.gif\"] > img[src$=\"marker2_w.gif\"][width=\"78px\"][height=\"1px\"]",
+          "html": "<img src=\"./img/marker2_w.gif\" width=\"78px\" height=\"1px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"marker2_t.gif\"]",
+          "html": "<img src=\"./img/marker2_t.gif\" width=\"1\" height=\"30px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[name=\"nav_home\"]",
+          "html": "<img name=\"nav_home\" src=\"./img/nav_home.gif\" width=\"88\" height=\"27\" hspace=\"15\" border=\"0px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "tr[height=\"1px\"]:nth-child(3) > td[background=\"./img/marker2_w.gif\"][width=\"154px\"] > img[src$=\"marker2_w.gif\"][width=\"78px\"][height=\"1px\"]",
+          "html": "<img src=\"./img/marker2_w.gif\" width=\"78px\" height=\"1px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"nav_news.gif\"]",
+          "html": "<img src=\"./img/nav_news.gif\" name=\"nav_news\" width=\"90\" height=\"21\" hspace=\"12\" border=\"0px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "tr[height=\"1px\"]:nth-child(5) > td[background=\"./img/marker2_w.gif\"][width=\"154px\"] > img[src$=\"marker2_w.gif\"][width=\"78px\"][height=\"1px\"]",
+          "html": "<img src=\"./img/marker2_w.gif\" width=\"78px\" height=\"1px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[name=\"nav_facts\"]",
+          "html": "<img name=\"nav_facts\" src=\"./img/nav_facts.gif\" width=\"105\" height=\"23\" hspace=\"9\" border=\"0px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "tr[height=\"1px\"]:nth-child(7) > td[background=\"./img/marker2_w.gif\"][width=\"154px\"] > img[src$=\"marker2_w.gif\"][width=\"78px\"][height=\"1px\"]",
+          "html": "<img src=\"./img/marker2_w.gif\" width=\"78px\" height=\"1px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"nav_survey.gif\"]",
+          "html": "<img src=\"./img/nav_survey.gif\" name=\"nav_survey\" width=\"107\" height=\"32\" hspace=\"8\" border=\"0px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "tr[height=\"1px\"]:nth-child(9) > td[background=\"./img/marker2_w.gif\"][width=\"154px\"] > img[src$=\"marker2_w.gif\"][width=\"78px\"][height=\"1px\"]",
+          "html": "<img src=\"./img/marker2_w.gif\" width=\"78px\" height=\"1px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"blank_5x5.gif\"]",
+          "html": "<img src=\"./img/blank_5x5.gif\" width=\"20px\" height=\"5px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "p:nth-child(1) > img[border=\"0\"]",
+          "html": "<img src=\"./img/headline_ticket_offers.gif\" border=\"0\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "th > img[border=\"0\"]",
+          "html": "<img src=\"./img/headline_ticket_prices.gif\" border=\"0\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"border_right.gif\"]",
+          "html": "<img src=\"./img/border_right.gif\" width=\"10px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"border_bottom_left.gif\"]",
+          "html": "<img src=\"./img/border_bottom_left.gif\" width=\"10px\" height=\"10px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        },
+        {
+          "target": "img[src$=\"border_bottom.gif\"]",
+          "html": "<img src=\"./img/border_bottom.gif\" height=\"10px\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an alt attribute\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        }
+      ]
+    },
+    {
+      "id": "landmark-one-main",
+      "impact": "moderate",
+      "tags": [
+        "cat.semantics",
+        "best-practice"
+      ],
+      "help": "Document should have one main landmark",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-one-main?application=axeAPI",
+      "description": "Ensure the document has a main landmark",
+      "nodeCount": 1,
+      "nodes": [
+        {
+          "target": "html",
+          "html": "<html>",
+          "failureSummary": "Fix all of the following:\n  Document does not have a main landmark"
+        }
+      ]
+    },
+    {
+      "id": "link-name",
+      "impact": "serious",
+      "tags": [
+        "cat.name-role-value",
+        "wcag2a",
+        "wcag244",
+        "wcag412",
+        "section508",
+        "section508.22.a",
+        "TTv5",
+        "TT6.a",
+        "EN-301-549",
+        "EN-9.2.4.4",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-6.2.1"
+      ],
+      "help": "Links must have discernible text",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=axeAPI",
+      "description": "Ensure links have discernible text",
+      "nodeCount": 4,
+      "nodes": [
+        {
+          "target": "#home > a[onfocus=\"blur();\"]",
+          "html": "<a href=\"javascript:location.href='home.html';\" onfocus=\"blur();\"><img name=\"nav_home\" src=\"./img/nav_home.gif\" width=\"88\" height=\"27\" hspace=\"15\" border=\"0px\"></a>",
+          "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+        },
+        {
+          "target": "#news > a[onfocus=\"blur();\"]",
+          "html": "<a href=\"javascript:location.href='news.html';\" onfocus=\"blur();\"><img src=\"./img/nav_news.gif\" name=\"nav_news\" width=\"90\" height=\"21\" hspace=\"12\" border=\"0px\"></a>",
+          "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+        },
+        {
+          "target": "#tickets > a[onfocus=\"blur();\"]",
+          "html": "<a href=\"javascript:location.href='tickets.html';\" onfocus=\"blur();\"><img name=\"nav_facts\" src=\"./img/nav_facts.gif\" width=\"105\" height=\"23\" hspace=\"9\" border=\"0px\"></a>",
+          "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+        },
+        {
+          "target": "#survey > a[onfocus=\"blur();\"]",
+          "html": "<a href=\"javascript:location.href='survey.html';\" onfocus=\"blur();\"><img src=\"./img/nav_survey.gif\" name=\"nav_survey\" width=\"107\" height=\"32\" hspace=\"8\" border=\"0px\"></a>",
+          "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute"
+        }
+      ]
+    },
+    {
+      "id": "region",
+      "impact": "moderate",
+      "tags": [
+        "cat.keyboard",
+        "best-practice",
+        "RGAAv4",
+        "RGAA-9.2.1"
+      ],
+      "help": "All page content should be contained by landmarks",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI",
+      "description": "Ensure all page content is contained by landmarks",
+      "nodeCount": 6,
+      "nodes": [
+        {
+          "target": "#logos",
+          "html": "<p id=\"logos\"><a href=\"https://www.w3.org/\" title=\"W3C Home\"><img alt=\"W3C logo\" src=\"../img/w3c.png\" height=\"48\" width=\"72\"></a><a href=\"https://www.w3.org/WAI/\" title=\"WAI Home\"><img alt=\"Web Accessibility Initiative (WAI) logo\" src=\"../img/wai.png\" height=\"48\"></a></p>",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "target": "h1",
+          "html": "<h1><span class=\"subhead\">Inaccessible Tickets Page</span><span class=\"hidden\"> -</span> Before and After Demonstration</h1>",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "target": ".subline",
+          "html": "<p class=\"subline\">Improving a Web site using Web Content Accessibility Guidelines (WCAG) 2.0</p>",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "target": "#mnav",
+          "html": "<div id=\"mnav\" class=\"inaccessible\">",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "target": "#page",
+          "html": "<div id=\"page\">",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        },
+        {
+          "target": "#meta-footer",
+          "html": "<div id=\"meta-footer\" class=\"meta\">",
+          "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks"
+        }
+      ]
+    },
+    {
+      "id": "select-name",
+      "impact": "critical",
+      "tags": [
+        "cat.forms",
+        "wcag2a",
+        "wcag412",
+        "section508",
+        "section508.22.n",
+        "TTv5",
+        "TT5.c",
+        "EN-301-549",
+        "EN-9.4.1.2",
+        "ACT",
+        "RGAAv4",
+        "RGAA-11.1.1"
+      ],
+      "help": "Select element must have an accessible name",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/select-name?application=axeAPI",
+      "description": "Ensure select element has an accessible name",
+      "nodeCount": 1,
+      "nodes": [
+        {
+          "target": "select",
+          "html": "<select onchange=\"location.href = this.value;\">",
+          "failureSummary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+        }
+      ]
+    },
+    {
+      "id": "target-size",
+      "impact": "serious",
+      "tags": [
+        "cat.sensory-and-visual-cues",
+        "wcag22aa",
+        "wcag258",
+        "EN-301-549v4",
+        "EN-9.2.5.8"
+      ],
+      "help": "All touch targets must be 24px large, or leave sufficient space",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/target-size?application=axeAPI",
+      "description": "Ensure touch targets have sufficient size and space",
+      "nodeCount": 2,
+      "nodes": [
+        {
+          "target": ".inaccessible > .report[href$=\"tickets.html\"]",
+          "html": "<a href=\"./reports/tickets.html\" class=\"report\"><span class=\"hidden\">Inaccessible Tickets Page </span> Report</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (94px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16px instead of at least 24px."
+        },
+        {
+          "target": ".accessible > .report[href$=\"tickets.html\"]",
+          "html": "<a href=\"../after/reports/tickets.html\" class=\"report\"><span class=\"hidden\">Accessible Tickets Page </span> Report</a>",
+          "failureSummary": "Fix any of the following:\n  Target has insufficient size (94px by 20px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16px instead of at least 24px."
+        }
+      ]
+    }
+  ],
+  "incomplete": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "tags": [
+        "cat.color",
+        "wcag2aa",
+        "wcag143",
+        "TTv5",
+        "TT13.c",
+        "EN-301-549",
+        "EN-9.1.4.3",
+        "ACT",
+        "RGAAv4",
+        "RGAA-3.2.1"
+      ],
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+      "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+      "nodeCount": 3,
+      "nodes": [
+        {
+          "target": ".page.current",
+          "html": "<a class=\"page current\"><span class=\"hidden\">Inaccessible </span>Tickets Page</a>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+        },
+        {
+          "target": ".annotoggle",
+          "html": "<a href=\"./annotated/tickets.html\" class=\"annotoggle\">Show <br>Annotations</a>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined due to a background image"
+        },
+        {
+          "target": "font[face=\"verdana\"]",
+          "html": "<font face=\"verdana\">Concession</font>",
+          "failureSummary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    }
+  ],
+  "passesCount": 23,
+  "links": [
+    "https://www.w3.org/",
+    "https://www.w3.org/WAI/",
+    "https://www.w3.org/WAI/demos/bad/Overview.html",
+    "https://www.w3.org/WAI/demos/bad/before/home.html",
+    "https://www.w3.org/WAI/demos/bad/before/news.html",
+    "https://www.w3.org/WAI/demos/bad/before/reports/tickets.html",
+    "https://www.w3.org/WAI/demos/bad/after/tickets.html",
+    "https://www.w3.org/WAI/demos/bad/after/reports/tickets.html",
+    "https://www.w3.org/WAI/demos/bad/before/annotated/tickets.html",
+    "https://www.w3.org/WAI/demos/bad/before/survey.html",
+    "https://www.w3.org/WAI/demos/bad/before/template.html",
+    "https://www.w3.org/Consortium/Legal/ipr-notice",
+    "https://www.w3.org/WAI/demos/bad/changelog.html",
+    "https://www.w3.org/People/shadi/",
+    "https://www.w3.org/WAI/EO/",
+    "https://www.w3.org/WAI/TIES/",
+    "https://www.w3.org/WAI/WAI-AGE/",
+    "https://www.w3.org/WAI/demos/bad/acks.html",
+    "https://www.w3.org/WAI/sitemap.html",
+    "https://www.w3.org/WAI/sitehelp.html",
+    "https://www.w3.org/WAI/search.php",
+    "https://www.w3.org/WAI/contacts",
+    "https://www.w3.org/Consortium/Legal/copyright-documents",
+    "https://www.w3.org/Consortium/Legal/copyright-software",
+    "https://www.w3.org/Consortium/Legal/privacy-statement"
+  ],
+  "blockedRequests": 0
+}

@@ -1,5 +1,5 @@
 import type { Issue, Journey, Method, Status } from '../types'
-import { AUTOMATED, JOURNEYS, JOURNEY_PRIORITY, METHODS, SEVERITY_RANK } from './meta'
+import { AUTOMATED, JOURNEY_PRIORITY, METHODS, SEVERITY_RANK, journeysIn } from './meta'
 
 export type StatusCounts = Record<Status, number>
 
@@ -7,13 +7,13 @@ export interface JourneyProgress {
   journey: Journey
   counts: StatusCounts
   total: number
-  /** Fixed and retested, as a share of issues that will be fixed (won't fix excluded). */
+  /** Fixed and retested, as a share of confirmed issues that will be fixed (won't fix and needs review excluded). */
   percentDone: number
   blockersOpen: number
 }
 
 function emptyCounts(): StatusCounts {
-  return { open: 0, 'in-remediation': 0, 'fixed-retested': 0, 'wont-fix': 0 }
+  return { 'needs-review': 0, open: 0, 'in-remediation': 0, 'fixed-retested': 0, 'wont-fix': 0 }
 }
 
 export function countByStatus(issues: Issue[]): StatusCounts {
@@ -28,7 +28,7 @@ export function percentDone(counts: StatusCounts): number {
 }
 
 export function rollupByJourney(issues: Issue[]): JourneyProgress[] {
-  return JOURNEYS.map((journey) => {
+  return journeysIn(issues).map((journey) => {
     const inJourney = issues.filter((i) => i.journey === journey)
     const counts = countByStatus(inJourney)
     return {
@@ -36,7 +36,7 @@ export function rollupByJourney(issues: Issue[]): JourneyProgress[] {
       counts,
       total: inJourney.length,
       percentDone: percentDone(counts),
-      blockersOpen: inJourney.filter((i) => i.severity === 'blocker' && i.status !== 'fixed-retested').length,
+      blockersOpen: inJourney.filter((i) => i.severity === 'blocker' && i.status !== 'fixed-retested' && i.status !== 'needs-review').length,
     }
   })
 }

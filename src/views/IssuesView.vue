@@ -13,7 +13,7 @@ import {
   type IssueFilters,
   type SortKey,
 } from '../lib/filters'
-import { JOURNEYS, JOURNEY_LABEL, METHODS, METHOD_LABEL, SEVERITIES, SEVERITY_LABEL, STATUSES, STATUS_LABEL } from '../lib/meta'
+import { JOURNEY_LABEL, METHODS, METHOD_LABEL, SEVERITIES, SEVERITY_LABEL, STATUSES, STATUS_LABEL, journeysIn } from '../lib/meta'
 import { usePageTitle } from '../lib/title'
 import Glyph from '../components/Glyph.vue'
 import StatusText from '../components/StatusText.vue'
@@ -25,6 +25,11 @@ const filters = computed<IssueFilters>(() => queryToFilters(route.query))
 
 const results = computed(() => sortIssues(filterIssues(ledger.issues, filters.value), filters.value.sort, filters.value.dir))
 const active = computed(() => activeFilterCount(filters.value))
+
+// Scan-only values (Other pages, needs review) appear only when some issue uses them.
+const journeyOptions = computed(() => journeysIn(ledger.issues))
+const statusOptions = computed(() => STATUSES.filter((s) => s !== 'needs-review' || ledger.issues.some((i) => i.status === s)))
+const methodOptions = computed(() => METHODS.filter((m) => m !== 'axe-review' || ledger.issues.some((i) => i.foundBy.includes(m))))
 
 const scOptions = computed(() =>
   [...new Set(ledger.issues.flatMap((i) => i.sc))].sort(compareSc).map((sc) => ({ sc, name: CRITERIA_BY_SC[sc].name })),
@@ -199,14 +204,14 @@ function onSortSelect(value: string) {
           <label for="f-journey" class="label">Journey</label>
           <select id="f-journey" class="field" :value="filters.journey" @change="update({ journey: ($event.target as HTMLSelectElement).value as IssueFilters['journey'] })">
             <option value="">All journeys</option>
-            <option v-for="j in JOURNEYS" :key="j" :value="j">{{ JOURNEY_LABEL[j] }}</option>
+            <option v-for="j in journeyOptions" :key="j" :value="j">{{ JOURNEY_LABEL[j] }}</option>
           </select>
         </div>
         <div>
           <label for="f-status" class="label">Status</label>
           <select id="f-status" class="field" :value="filters.status" @change="update({ status: ($event.target as HTMLSelectElement).value as IssueFilters['status'] })">
             <option value="">All statuses</option>
-            <option v-for="s in STATUSES" :key="s" :value="s">{{ STATUS_LABEL[s] }}</option>
+            <option v-for="s in statusOptions" :key="s" :value="s">{{ STATUS_LABEL[s] }}</option>
           </select>
         </div>
         <div>
@@ -216,7 +221,7 @@ function onSortSelect(value: string) {
             <option value="manual-only">Manual testing only</option>
             <option value="automated">Any automated tool</option>
             <optgroup label="Method">
-              <option v-for="m in METHODS" :key="m" :value="m">{{ METHOD_LABEL[m] }}</option>
+              <option v-for="m in methodOptions" :key="m" :value="m">{{ METHOD_LABEL[m] }}</option>
             </optgroup>
           </select>
         </div>

@@ -1,9 +1,13 @@
 export type Level = 'A' | 'AA'
 export type Severity = 'blocker' | 'serious' | 'moderate' | 'minor'
-export type Journey = 'browse' | 'product' | 'cart' | 'checkout'
-export type Status = 'open' | 'in-remediation' | 'fixed-retested' | 'wont-fix'
+/** 'other' is for pages outside a shopping journey; the sample store engagement does not use it. */
+export type Journey = 'browse' | 'product' | 'cart' | 'checkout' | 'other'
+/** 'needs-review' is an automated result a person still has to confirm; it is not a confirmed barrier. */
+export type Status = 'needs-review' | 'open' | 'in-remediation' | 'fixed-retested' | 'wont-fix'
 export type Method =
   | 'axe'
+  /** axe could not decide; listed under "needs review" in its results. */
+  | 'axe-review'
   | 'wave'
   | 'lighthouse'
   | 'keyboard'
@@ -15,7 +19,7 @@ export type Method =
 export type AssistiveTech = 'nvda-firefox' | 'voiceover-safari' | 'keyboard'
 export type RetestResult = 'pass' | 'fail' | 'not-run' | 'na'
 export type CodeLang = 'html' | 'css' | 'php' | 'js'
-export type Actor = 'Audit lead' | 'Remediation developer' | 'Client store manager' | 'You'
+export type Actor = 'Audit lead' | 'Remediation developer' | 'Client store manager' | 'You' | 'Automated scan'
 
 export interface Criterion {
   sc: string
@@ -37,6 +41,26 @@ export interface HistoryEntry {
   /** New status, or null when the entry is a comment without a status change. */
   status: Status | null
   note: string
+}
+
+/** Where a scanned issue came from. Absent on hand-written (sample) issues. */
+export interface ScanOrigin {
+  ruleId: string
+  helpUrl: string
+  pageUrl: string
+  /** Elements axe flagged on the page (may be more than the selectors listed). */
+  nodeCount: number
+  /** First few selectors, in axe's order. */
+  selectors: string[]
+  axeTags: string[]
+  /** True when axe files the rule as best practice, so it maps to no WCAG criterion. */
+  bestPractice: boolean
+  /** Nearest criterion for a best-practice rule, for context only; it does not count in the ACR. */
+  relatedSc?: string
+  /** Plain note on how the rule was mapped, for example why there is no criterion. */
+  mappingNote: string
+  /** True when the After code came from a fix template and must be reviewed before shipping. */
+  suggestedFix: boolean
 }
 
 export interface Issue {
@@ -63,6 +87,7 @@ export interface Issue {
   remediation: string
   retests: Record<AssistiveTech, Retest>
   history: HistoryEntry[]
+  scan?: ScanOrigin
 }
 
 export interface Step {
@@ -85,4 +110,12 @@ export interface Engagement {
   remediationTarget: string
   steps: Step[]
   notApplicable: Record<string, string>
+  /** 'scan' when built from automated scan results. The sample engagement leaves these unset. */
+  source?: 'sample' | 'scan'
+  /** True while only automated testing has been done; criteria without findings are then "not evaluated". */
+  automatedOnly?: boolean
+  /** Wording for statements: an online store or a website. Defaults to store. */
+  siteKind?: 'store' | 'site'
+  /** Page URLs in scope. */
+  pages?: string[]
 }

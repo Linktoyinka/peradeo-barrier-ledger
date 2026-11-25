@@ -141,12 +141,12 @@ describe('progress rollups', () => {
     expect(rollup.map((r) => r.journey)).toEqual(['browse', 'product', 'cart', 'checkout'])
     expect(rollup.reduce((n, r) => n + r.total, 0)).toBe(SEED_ISSUES.length)
     const cart = rollup.find((r) => r.journey === 'cart')!
-    expect(cart.counts).toEqual({ open: 2, 'in-remediation': 0, 'fixed-retested': 2, 'wont-fix': 1 })
+    expect(cart.counts).toEqual({ 'needs-review': 0, open: 2, 'in-remediation': 0, 'fixed-retested': 2, 'wont-fix': 1 })
     expect(cart.percentDone).toBe(50)
   })
 
   it('excludes won\'t fix from percent done', () => {
-    expect(percentDone({ open: 0, 'in-remediation': 0, 'fixed-retested': 3, 'wont-fix': 2 })).toBe(100)
+    expect(percentDone({ 'needs-review': 0, open: 0, 'in-remediation': 0, 'fixed-retested': 3, 'wont-fix': 2 })).toBe(100)
     expect(percentDone(countByStatus([]))).toBe(100)
   })
 

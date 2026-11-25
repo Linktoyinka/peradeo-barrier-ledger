@@ -17,7 +17,7 @@ const rollup = computed(() => rollupByJourney(ledger.issues))
 const split = computed(() => scannerSplit(ledger.issues))
 const queue = computed(() => remediationQueue(ledger.issues).slice(0, 6))
 const totals = computed(() => {
-  const t: Record<Status, number> = { open: 0, 'in-remediation': 0, 'fixed-retested': 0, 'wont-fix': 0 }
+  const t: Record<Status, number> = { 'needs-review': 0, open: 0, 'in-remediation': 0, 'fixed-retested': 0, 'wont-fix': 0 }
   for (const r of rollup.value) for (const s of STATUSES) t[s] += r.counts[s]
   return t
 })
@@ -32,6 +32,7 @@ const recent = computed(() =>
 )
 
 const BAR: Record<Status, string> = {
+  'needs-review': 'bg-st-wont',
   'fixed-retested': 'bg-st-fixed',
   'in-remediation': 'bg-bar-progress',
   open: 'bg-st-open',
@@ -218,7 +219,7 @@ function reset() {
               <p class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                 <span>{{ issue.id }}</span>
                 <span>{{ JOURNEY_LABEL[issue.journey] }}</span>
-                <span>{{ issue.sc[0] }} {{ CRITERIA_BY_SC[issue.sc[0]].name }}</span>
+                <span>{{ issue.sc[0] ? `${issue.sc[0]} ${CRITERIA_BY_SC[issue.sc[0]]?.name ?? ''}` : 'Best practice' }}</span>
                 <StatusText :severity="issue.severity" />
                 <StatusText :status="issue.status" />
               </p>

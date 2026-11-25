@@ -24,6 +24,8 @@ const prevId = computed(() => (position.value > 0 ? order.value[position.value -
 const nextId = computed(() => (position.value >= 0 && position.value < order.value.length - 1 ? order.value[position.value + 1] : null))
 
 // ── Status form ──
+// "Needs manual review" only makes sense for automated results, so hand-logged issues do not offer it.
+const statusOptions = computed(() => STATUSES.filter((s) => s !== 'needs-review' || issue.value.scan))
 const newStatus = ref<Status>(issue.value.status)
 const note = ref('')
 const statusError = ref('')
@@ -177,7 +179,7 @@ const history = computed(() => [...issue.value.history].reverse())
             <div>
               <label for="new-status" class="label">Change status to</label>
               <select id="new-status" v-model="newStatus" class="field">
-                <option v-for="s in STATUSES" :key="s" :value="s">{{ STATUS_LABEL[s] }}</option>
+                <option v-for="s in statusOptions" :key="s" :value="s">{{ STATUS_LABEL[s] }}</option>
               </select>
             </div>
             <div>

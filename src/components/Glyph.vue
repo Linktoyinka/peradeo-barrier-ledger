@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Shape-coded glyphs so status, severity and conformance never rely on colour alone.
 export type GlyphName =
+  | 'needs-review'
+  | 'not-evaluated'
   | 'open'
   | 'in-remediation'
   | 'fixed-retested'
@@ -28,7 +30,11 @@ defineProps<{ name: GlyphName; size?: number }>()
 
 <template>
   <svg :width="size ?? 16" :height="size ?? 16" viewBox="0 0 16 16" aria-hidden="true" focusable="false" class="shrink-0">
-    <template v-if="name === 'open'">
+    <template v-if="name === 'needs-review' || name === 'not-evaluated'">
+      <circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.6 2" />
+      <circle cx="8" cy="8" r="1.4" fill="currentColor" />
+    </template>
+    <template v-else-if="name === 'open'">
       <circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="2" />
     </template>
     <template v-else-if="name === 'in-remediation'">

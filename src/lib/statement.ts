@@ -1,5 +1,5 @@
 import type { Engagement, Issue, Journey } from '../types'
-import { JOURNEYS, JOURNEY_LABEL, formatDateLong } from './meta'
+import { JOURNEY_LABEL, formatDateLong, journeysIn } from './meta'
 
 export type Jurisdiction = 'saskatchewan' | 'canada' | 'aoda'
 
@@ -39,9 +39,10 @@ const JURISDICTION_TEXT: Record<Jurisdiction, (org: string) => string> = {
 }
 
 export function knownLimitations(issues: Issue[]): { group: string; items: string[] }[] {
-  const unresolved = issues.filter((i) => i.status !== 'fixed-retested')
+  // Needs-review results are unconfirmed, so they are not published as limitations.
+  const unresolved = issues.filter((i) => i.status !== 'fixed-retested' && i.status !== 'needs-review')
   const byJourney = (j: Journey) => unresolved.filter((i) => i.journey === j)
-  return JOURNEYS.map((j) => ({
+  return journeysIn(issues).map((j) => ({
     group: JOURNEY_LABEL[j],
     items: byJourney(j).map((i) =>
       i.status === 'wont-fix'
@@ -57,6 +58,28 @@ export function generateStatement(input: StatementInput, issues: Issue[], engage
   const hasWontFix = issues.some((i) => i.status === 'wont-fix')
   const unresolvedCount = limitations.reduce((n, g) => n + g.items.length, 0)
   const audit = engagement.steps[0]
+  const isSite = engagement.siteKind === 'site'
+  const place = isSite ? 'website' : 'online store'
+  const automatedOnly = engagement.automatedOnly === true
+  const fixBy = engagement.remediationTarget
+    ? ` We plan to fix ${hasWontFix ? 'them' : 'all of them'} by ${formatDateLong(engagement.remediationTarget)}${hasWontFix ? ', except for third-party components, which depend on their vendors' : ''}.`
+    : ' We are planning the fixes now and will add a date to this statement.'
+  let conformance: string
+  if (automatedOnly) {
+    conformance =
+      unresolvedCount === 0
+        ? `We have not yet confirmed whether our ${place} conforms with WCAG 2.2 Level AA. Automated testing found no barriers, but automated tools find only part of them, so manual testing comes next.`
+        : `Our ${place} partially conforms with WCAG 2.2 Level AA. Partially conforms means that some parts of the content do not yet fully meet the standard. The known gaps below come from automated testing; manual testing comes next and may find more.`
+  } else {
+    conformance =
+      unresolvedCount === 0
+        ? `Our online store fully conforms with WCAG 2.2 Level AA in the journeys we tested: browsing, product pages, cart and checkout.`
+        : `Our online store partially conforms with WCAG 2.2 Level AA. Partially conforms means that some parts of the content do not yet fully meet the standard. The known gaps are listed below.`
+  }
+  const pageCount = engagement.pages?.length ?? engagement.templatesTested
+  const assessed = automatedOnly
+    ? `On ${formatDateLong(audit.start)} we tested ${pageCount} page${pageCount === 1 ? '' : 's'} of the ${place} with axe-core, an automated checker. Automated tools find only part of the barriers, so we will follow with manual testing using a keyboard and screen readers. Fixes are retested before we mark them complete.`
+    : `The store was audited between ${formatDateLong(audit.start)} and ${formatDateLong(audit.end ?? audit.start)} with automated tools (axe, WAVE and Lighthouse) and manual testing with a keyboard, NVDA, VoiceOver and TalkBack. Fixes are retested with the same tools before we mark them complete.`
 
   const contact: string[] = []
   if (input.email.trim()) contact.push(`Email: ${input.email.trim()}`)
@@ -68,15 +91,15 @@ export function generateStatement(input: StatementInput, issues: Issue[], engage
       {
         heading: 'Our commitment',
         paragraphs: [
-          `${org} wants everyone to be able to browse, choose and buy from our online store, including people who use screen readers, keyboards, magnification, voice control or other assistive technology.`,
+          isSite
+            ? `${org} wants everyone to be able to use our website, including people who use screen readers, keyboards, magnification, voice control or other assistive technology.`
+            : `${org} wants everyone to be able to browse, choose and buy from our online store, including people who use screen readers, keyboards, magnification, voice control or other assistive technology.`,
         ],
       },
       {
         heading: 'Conformance status',
         paragraphs: [
-          unresolvedCount === 0
-            ? `Our online store fully conforms with WCAG 2.2 Level AA in the journeys we tested: browsing, product pages, cart and checkout.`
-            : `Our online store partially conforms with WCAG 2.2 Level AA. Partially conforms means that some parts of the content do not yet fully meet the standard. The known gaps are listed below.`,
+          conformance,
           JURISDICTION_TEXT[input.jurisdiction](org),
         ],
       },
@@ -84,16 +107,14 @@ export function generateStatement(input: StatementInput, issues: Issue[], engage
         heading: 'Known limitations',
         paragraphs: unresolvedCount
           ? [
-              `We know about ${unresolvedCount} barrier${unresolvedCount === 1 ? '' : 's'} that we have not fixed yet. We plan to fix ${hasWontFix ? 'them' : 'all of them'} by ${formatDateLong(engagement.remediationTarget)}${hasWontFix ? ', except for third-party components, which depend on their vendors' : ''}.`,
+              `We know about ${unresolvedCount} barrier${unresolvedCount === 1 ? '' : 's'} that we have not fixed yet.${fixBy}`,
             ]
-          : ['We are not aware of any barriers in the tested journeys.'],
+          : [automatedOnly ? 'Automated testing found no barriers. Manual testing has not been done yet.' : 'We are not aware of any barriers in the tested journeys.'],
         list: limitations,
       },
       {
-        heading: 'How we assessed the store',
-        paragraphs: [
-          `The store was audited between ${formatDateLong(audit.start)} and ${formatDateLong(audit.end ?? audit.start)} with automated tools (axe, WAVE and Lighthouse) and manual testing with a keyboard, NVDA, VoiceOver and TalkBack. Fixes are retested with the same tools before we mark them complete.`,
-        ],
+        heading: isSite ? 'How we assessed the website' : 'How we assessed the store',
+        paragraphs: [assessed],
       },
       {
         heading: 'Feedback and contact',
@@ -104,7 +125,7 @@ export function generateStatement(input: StatementInput, issues: Issue[], engage
       },
       {
         heading: 'Date',
-        paragraphs: [`This statement was prepared on ${formatDateLong(input.date)}. We review it at least once a year and after major changes to the store.`],
+        paragraphs: [`This statement was prepared on ${formatDateLong(input.date)}. We review it at least once a year and after major changes to the ${isSite ? 'website' : 'store'}.`],
       },
     ],
   }

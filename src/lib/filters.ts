@@ -83,7 +83,8 @@ function compareBy(key: SortKey, a: Issue, b: Issue): number {
     case 'id':
       return a.id.localeCompare(b.id)
     case 'sc':
-      return compareSc(a.sc[0], b.sc[0])
+      // Best-practice findings have no criterion and sort after every criterion.
+      return compareSc(a.sc[0] ?? '9', b.sc[0] ?? '9')
     case 'severity':
       return SEVERITY_RANK[a.severity] - SEVERITY_RANK[b.severity]
     case 'journey':

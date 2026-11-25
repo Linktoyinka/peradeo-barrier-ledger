@@ -21,6 +21,7 @@ const COLOR: Record<Conformance, string> = {
   'partially-supports': 'text-st-progress',
   'does-not-support': 'text-sev-blocker',
   'not-applicable': 'text-st-wont',
+  'not-evaluated': 'text-st-open',
 }
 
 function rowsFor(level: Level) {

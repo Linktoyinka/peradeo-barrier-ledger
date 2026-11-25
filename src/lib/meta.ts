@@ -9,30 +9,40 @@ export const SEVERITY_LABEL: Record<Severity, string> = {
 }
 export const SEVERITY_RANK: Record<Severity, number> = { blocker: 4, serious: 3, moderate: 2, minor: 1 }
 
-export const STATUSES: Status[] = ['open', 'in-remediation', 'fixed-retested', 'wont-fix']
+export const STATUSES: Status[] = ['needs-review', 'open', 'in-remediation', 'fixed-retested', 'wont-fix']
 export const STATUS_LABEL: Record<Status, string> = {
+  'needs-review': 'Needs manual review',
   open: 'Open',
   'in-remediation': 'In remediation',
   'fixed-retested': 'Fixed and retested',
   'wont-fix': "Won't fix",
 }
-export const STATUS_RANK: Record<Status, number> = { open: 0, 'in-remediation': 1, 'fixed-retested': 2, 'wont-fix': 3 }
+export const STATUS_RANK: Record<Status, number> = { 'needs-review': 0, open: 1, 'in-remediation': 2, 'fixed-retested': 3, 'wont-fix': 4 }
 
-export const JOURNEYS: Journey[] = ['browse', 'product', 'cart', 'checkout']
+/** The shopping funnel. Always shown, even when a journey has no issues. */
+export const STORE_JOURNEYS: Journey[] = ['browse', 'product', 'cart', 'checkout']
+export const JOURNEYS: Journey[] = [...STORE_JOURNEYS, 'other']
 export const JOURNEY_LABEL: Record<Journey, string> = {
   browse: 'Browse',
   product: 'Product page',
   cart: 'Cart',
   checkout: 'Checkout',
+  other: 'Other pages',
 }
 /** Order of the funnel, used when sorting by journey. */
-export const JOURNEY_RANK: Record<Journey, number> = { browse: 0, product: 1, cart: 2, checkout: 3 }
+export const JOURNEY_RANK: Record<Journey, number> = { browse: 0, product: 1, cart: 2, checkout: 3, other: 4 }
 /** Step 2 sequencing: checkout and login first. Lower number is fixed first. */
-export const JOURNEY_PRIORITY: Record<Journey, number> = { checkout: 0, cart: 1, product: 2, browse: 3 }
+export const JOURNEY_PRIORITY: Record<Journey, number> = { checkout: 0, cart: 1, product: 2, browse: 3, other: 4 }
 
-export const METHODS: Method[] = ['axe', 'wave', 'lighthouse', 'keyboard', 'nvda', 'voiceover', 'talkback', 'zoom', 'inspection']
+/** The store journeys, plus "Other pages" only when some issue uses it, so the sample looks unchanged. */
+export function journeysIn(issues: { journey: Journey }[]): Journey[] {
+  return issues.some((i) => i.journey === 'other') ? JOURNEYS : STORE_JOURNEYS
+}
+
+export const METHODS: Method[] = ['axe', 'axe-review', 'wave', 'lighthouse', 'keyboard', 'nvda', 'voiceover', 'talkback', 'zoom', 'inspection']
 export const METHOD_LABEL: Record<Method, string> = {
   axe: 'axe',
+  'axe-review': 'axe (needs review)',
   wave: 'WAVE',
   lighthouse: 'Lighthouse',
   keyboard: 'Keyboard only',
@@ -42,7 +52,7 @@ export const METHOD_LABEL: Record<Method, string> = {
   zoom: 'Zoom and reflow',
   inspection: 'Manual inspection',
 }
-export const AUTOMATED: ReadonlySet<Method> = new Set<Method>(['axe', 'wave', 'lighthouse'])
+export const AUTOMATED: ReadonlySet<Method> = new Set<Method>(['axe', 'axe-review', 'wave', 'lighthouse'])
 
 export const ATS: AssistiveTech[] = ['nvda-firefox', 'voiceover-safari', 'keyboard']
 export const AT_LABEL: Record<AssistiveTech, string> = {
@@ -57,13 +67,18 @@ export const RETEST_LABEL: Record<RetestResult, string> = {
   na: 'Not applicable',
 }
 
+/** Shown for dates a scanned engagement has not scheduled yet. */
+export const NOT_SCHEDULED = 'Not scheduled'
+
 export function formatDate(iso: string, opts: { year?: boolean } = {}): string {
+  if (!iso) return NOT_SCHEDULED
   const [y, m, d] = iso.split('-').map(Number)
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
   return opts.year === false ? `${d} ${months[m - 1]}` : `${d} ${months[m - 1]} ${y}`
 }
 
 export function formatDateLong(iso: string): string {
+  if (!iso) return NOT_SCHEDULED
   const [y, m, d] = iso.split('-').map(Number)
   const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
   return `${months[m - 1]} ${d}, ${y}`
